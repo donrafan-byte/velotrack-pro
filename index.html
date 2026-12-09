@@ -189,11 +189,11 @@
           </div>
         </div>
 
-        <!-- Carbinox Blaze HR + Grade Strip -->
+        <!-- Carbinox Blaze HR (Promedio / Máximo) + Grade Strip -->
         <div class="grid grid-cols-2 gap-2 bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-center">
-          <div onclick="promptManualHeartRate()" class="cursor-pointer hover:bg-slate-900 rounded-lg py-0.5 transition" title="Toca para ingresar pulso del Carbinox Blaze">
-            <span class="text-[10px] text-slate-400 block">Pulso Carbinox Blaze <i class="ph-bold ph-pencil-simple text-rose-400"></i></span>
-            <span id="live-hr" class="mono text-sm font-extrabold text-rose-400">-- bpm</span>
+          <div onclick="openCarbinoxHrModal('live')" class="cursor-pointer hover:bg-slate-900 rounded-lg py-0.5 transition" title="Toca para registrar pulso promedio y máximo del Carbinox Blaze">
+            <span class="text-[10px] text-slate-400 block">Carbinox Blaze (Prom / Máx) <i class="ph-bold ph-pencil-simple text-rose-400"></i></span>
+            <span id="live-hr" class="mono text-sm font-extrabold text-rose-400">-- / -- bpm</span>
           </div>
           <div class="border-l border-slate-800 py-0.5">
             <span class="text-[10px] text-slate-400 block">Pendiente Actual</span>
@@ -290,33 +290,38 @@
             <h2 class="text-base font-extrabold text-white flex items-center gap-2">
               <i class="ph-bold ph-watch text-rose-400"></i> Reloj Carbinox Blaze (Type R / S)
             </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Sincronización de frecuencia cardíaca y datos de entrenamiento</p>
+            <p class="text-xs text-slate-400 mt-0.5">Registro de frecuencia cardíaca promedio y máxima de Carbinox Pro</p>
           </div>
-          <span id="carbinox-status" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300">Listo</span>
+          <span id="carbinox-status" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-[11px] font-bold text-rose-300">Listo</span>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-3">
           <p class="text-xs text-slate-300 leading-relaxed">
-            El <strong class="text-white">Carbinox Blaze</strong> gestiona su GPS y biometría mediante la app <strong class="text-amber-400">Carbinox Pro</strong>. Puedes intentar vincular su señal cardíaca Bluetooth en vivo o registrar tu pulso promedio/máximo del reloj en cada salida:
+            Mantén tu <strong class="text-white">Carbinox Blaze</strong> conectado a <strong class="text-amber-400">Carbinox Pro</strong> durante el rodaje para no interrumpir su registro cardíaco. Al consultar tu reloj o finalizar la salida, registra aquí tu <strong class="text-rose-400">Pulso Promedio</strong> y <strong class="text-rose-400">Pulso Máximo</strong>:
           </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button onclick="connectBLECarbinoxBlaze()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
-              <i class="ph-bold ph-bluetooth-connected"></i> Buscar Carbinox Blaze BLE
-            </button>
-            <button onclick="promptManualHeartRate()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 font-extrabold text-xs flex items-center justify-center gap-1.5">
-              <i class="ph-bold ph-heartbeat"></i> Ingresar Pulso Actual
-            </button>
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
+              <span class="text-[10px] text-slate-400 uppercase block">Pulso Promedio Actual</span>
+              <span id="dev-avg-hr" class="mono text-lg font-black text-rose-400">-- bpm</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
+              <span class="text-[10px] text-slate-400 uppercase block">Pulso Máximo Actual</span>
+              <span id="dev-max-hr" class="mono text-lg font-black text-amber-400">-- bpm</span>
+            </div>
           </div>
+          <button onclick="openCarbinoxHrModal('live')" class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
+            <i class="ph-bold ph-heartbeat"></i> Registrar Pulso Promedio y Máximo
+          </button>
         </div>
       </div>
 
-      <!-- Subir Archivo de Ruta (Sin vinculación Bluetooth CYCPLUS) -->
+      <!-- Subir Archivo de Ruta (CYCPLUS M1 / GPX / FIT / TCX) -->
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
         <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-          <i class="ph-bold ph-file-arrow-up text-orange-400"></i> Subir Archivo de Ruta
+          <i class="ph-bold ph-file-arrow-up text-orange-400"></i> Subir Archivo de Ruta (CYCPLUS M1)
         </h3>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Carga directamente las rutas exportadas desde tu ciclocomputador (archivos <code class="text-orange-400">.FIT</code>, <code class="text-orange-400">.GPX</code> o <code class="text-orange-400">.TCX</code>) o un respaldo <code class="text-sky-400">.JSON</code> para guardarlas en tu historial y reproducirlas en el mapa y Flyover:
+          Sube las actividades exportadas desde <strong class="text-slate-200">CYCPLUS Fit</strong> o extraídas por cable desde tu ciclocomputador (<code class="text-orange-400">.GPX</code>, <code class="text-orange-400">.FIT</code> o <code class="text-orange-400">.TCX</code>) para guardarlas en tu historial y reproducirlas en el mapa y Flyover:
         </p>
         <label class="cursor-pointer w-full py-5 rounded-2xl border-2 border-dashed border-orange-500/50 hover:border-orange-400 bg-slate-950/80 flex flex-col items-center justify-center gap-1.5 text-center transition">
           <div class="w-11 h-11 rounded-2xl bg-orange-500/15 flex items-center justify-center text-orange-400">
@@ -348,7 +353,6 @@
           </div>
         </div>
 
-        <!-- Totals Strip in History -->
         <div class="grid grid-cols-3 gap-2 bg-slate-950 border border-slate-800/90 rounded-2xl p-2.5 text-center">
           <div>
             <span class="text-[10px] text-slate-400 uppercase block">Salidas</span>
@@ -364,7 +368,6 @@
           </div>
         </div>
 
-        <!-- Search Filter -->
         <div class="relative">
           <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
           <input type="text" id="history-search" oninput="renderActivitiesList()" placeholder="Buscar ruta por nombre, fecha o bicicleta..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
@@ -495,6 +498,32 @@
       </button>
     </div>
   </nav>
+
+  <!-- ==================== MODAL: PULSO CARBINOX BLAZE (PROMEDIO Y MÁXIMO) ==================== -->
+  <div id="carbinox-hr-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="ph-bold ph-heartbeat text-rose-400"></i> Pulso Carbinox Blaze
+        </h3>
+        <button onclick="closeModal('carbinox-hr-modal')" class="p-1.5 rounded-lg bg-slate-800 text-slate-300"><i class="ph-bold ph-x"></i></button>
+      </div>
+      <p class="text-xs text-slate-400">Ingresa los valores de frecuencia cardíaca registrados en tu reloj o en la app Carbinox Pro:</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] font-bold text-rose-300 block mb-1">Pulso Promedio (bpm)</label>
+          <input type="number" id="input-avg-hr" min="40" max="220" placeholder="Ej. 142" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white mono font-bold">
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-amber-300 block mb-1">Pulso Máximo (bpm)</label>
+          <input type="number" id="input-max-hr" min="40" max="230" placeholder="Ej. 171" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white mono font-bold">
+        </div>
+      </div>
+      <button onclick="saveCarbinoxHrValues()" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm">
+        Guardar Pulsaciones
+      </button>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: CONFIGURACIÓN PERFIL Y BICICLETA ==================== -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -692,13 +721,13 @@
 
       <div id="det-metrics-grid" class="grid grid-cols-4 gap-2"></div>
 
-      <!-- Carbinox HR & Notes Card in Detail -->
+      <!-- Carbinox HR Card in Detail (Promedio & Máximo) -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
         <div class="text-xs">
-          <span class="text-slate-400 block">Pulso Carbinox Blaze registrado:</span>
-          <span id="det-hr-label" class="mono font-extrabold text-rose-400">No registrado</span>
+          <span class="text-slate-400 block">Pulso Carbinox Blaze (Promedio / Máximo):</span>
+          <span id="det-hr-label" class="mono text-sm font-extrabold text-rose-400">No registrado</span>
         </div>
-        <button onclick="editDetailHeartRate()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-rose-300">
+        <button onclick="openCarbinoxHrModal('detail')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">
           Editar Pulso
         </button>
       </div>
@@ -762,7 +791,8 @@ let rideState = {
   currentSpeed: 0,
   currentAlt: 120,
   currentGrade: 0,
-  hr: null,
+  avgHr: null,
+  maxHr: null,
   points: [],
   photos: [],
   simMode: false,
@@ -770,6 +800,7 @@ let rideState = {
   simStep: 0
 };
 
+let hrModalTarget = 'live';
 let watchId = null;
 let rideTimer = null;
 let simTimer = null;
@@ -915,6 +946,7 @@ function seedSampleActivities() {
       maxSpeed: 38.4,
       elevGain: 215,
       avgHr: 138,
+      maxHr: 164,
       calories: 640,
       points: makePts(30, 0.06, 0.05, 85, 180),
       photos: []
@@ -930,6 +962,7 @@ function seedSampleActivities() {
       maxSpeed: 44.1,
       elevGain: 590,
       avgHr: 152,
+      maxHr: 173,
       calories: 920,
       points: makePts(35, -0.05, 0.08, 110, 540),
       photos: []
@@ -1198,7 +1231,8 @@ function finishRide() {
     avgSpeed: avgSpd,
     maxSpeed: +rideState.maxSpeed.toFixed(1),
     elevGain: Math.round(rideState.elevGain),
-    avgHr: rideState.hr || null,
+    avgHr: rideState.avgHr || null,
+    maxHr: rideState.maxHr || null,
     calories: parseInt(document.getElementById('live-calories').textContent, 10) || 0,
     points: rideState.points.length ? rideState.points : [{ lat: 9.4685, lon: -71.0382, alt: 120, speed: 0, time: 0 }],
     photos: rideState.photos
@@ -1249,58 +1283,76 @@ function startSimulatorLoop() {
       const lon = -71.0382 + Math.cos(t * 0.8) * 0.025 + t * 0.005;
       const alt = Math.round(120 + Math.sin(t * 1.4) * 140 + t * 12);
       const spd = 21 + Math.sin(t * 2.3) * 8;
-      rideState.hr = Math.round(138 + Math.sin(t * 1.7) * 22);
-      document.getElementById('live-hr').textContent = rideState.hr + ' bpm';
+      const curHr = Math.round(142 + Math.sin(t * 1.7) * 24);
+      rideState.avgHr = 142;
+      rideState.maxHr = Math.max(rideState.maxHr || 0, curHr);
+      updateLiveHrDisplay();
       recordPoint(lat, lon, alt, spd);
     }
   }, 1000);
 }
 
-// ==================== CARBINOX BLAZE LINKING & MANUAL HR ====================
-async function connectBLECarbinoxBlaze() {
-  if (!navigator.bluetooth) {
-    showToast('Tu navegador no soporta Web Bluetooth (usa Google Chrome)');
+// ==================== CARBINOX BLAZE HR MODAL (PROMEDIO Y MÁXIMO) ====================
+function openCarbinoxHrModal(target) {
+  hrModalTarget = target;
+  if (target === 'detail' && currentDetailActivity) {
+    document.getElementById('input-avg-hr').value = currentDetailActivity.avgHr || '';
+    document.getElementById('input-max-hr').value = currentDetailActivity.maxHr || '';
+  } else {
+    document.getElementById('input-avg-hr').value = rideState.avgHr || '';
+    document.getElementById('input-max-hr').value = rideState.maxHr || '';
+  }
+  document.getElementById('carbinox-hr-modal').classList.remove('hidden');
+}
+
+function saveCarbinoxHrValues() {
+  const avgVal = parseInt(document.getElementById('input-avg-hr').value, 10);
+  const maxVal = parseInt(document.getElementById('input-max-hr').value, 10);
+  const validAvg = (!isNaN(avgVal) && avgVal >= 40 && avgVal <= 220) ? avgVal : null;
+  const validMax = (!isNaN(maxVal) && maxVal >= 40 && maxVal <= 230) ? maxVal : null;
+
+  if (!validAvg && !validMax) {
+    showToast('Ingresa al menos un valor válido (40 - 220 bpm)');
     return;
   }
-  try {
-    const device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: [0x180D, '0000180d-0000-1000-8000-00805f9b34fb']
-    });
-    const devName = device.name || 'Carbinox Blaze';
-    document.getElementById('carbinox-status').textContent = 'Vinculado: ' + devName;
-    document.getElementById('carbinox-status').className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-[11px] font-bold text-emerald-400';
 
-    const server = await device.gatt.connect();
-    try {
-      const service = await server.getPrimaryService(0x180D);
-      const char = await service.getCharacteristic(0x2A37);
-      await char.startNotifications();
-      char.addEventListener('characteristicvaluechanged', ev => {
-        const dv = ev.target.value;
-        const flags = dv.getUint8(0);
-        const hr = (flags & 0x01) ? dv.getUint16(1, true) : dv.getUint8(1);
-        rideState.hr = hr;
-        document.getElementById('live-hr').textContent = hr + ' bpm';
-      });
-      showToast('Carbinox Blaze conectado con pulso en vivo');
-    } catch (svcErr) {
-      showToast('Reloj vinculado. Activa el modo deporte en el reloj o ingresa pulso manual.');
-    }
-  } catch (e) {
-    showToast('Búsqueda Bluetooth cancelada');
+  if (hrModalTarget === 'detail' && currentDetailActivity) {
+    currentDetailActivity.avgHr = validAvg;
+    currentDetailActivity.maxHr = validMax;
+    saveActivities();
+    updateDetailHrDisplay();
+    renderActivitiesList();
+    showToast('Pulso Carbinox actualizado en la ruta');
+  } else {
+    rideState.avgHr = validAvg;
+    rideState.maxHr = validMax;
+    updateLiveHrDisplay();
+    showToast('Pulso Carbinox registrado para esta salida');
+  }
+  closeModal('carbinox-hr-modal');
+}
+
+function updateLiveHrDisplay() {
+  const avgTxt = rideState.avgHr ? rideState.avgHr : '--';
+  const maxTxt = rideState.maxHr ? rideState.maxHr : '--';
+  document.getElementById('live-hr').textContent = `${avgTxt} / ${maxTxt} bpm`;
+  document.getElementById('dev-avg-hr').textContent = rideState.avgHr ? `${rideState.avgHr} bpm` : '-- bpm';
+  document.getElementById('dev-max-hr').textContent = rideState.maxHr ? `${rideState.maxHr} bpm` : '-- bpm';
+  if (rideState.avgHr || rideState.maxHr) {
+    document.getElementById('carbinox-status').textContent = `${avgTxt}/${maxTxt} bpm`;
   }
 }
 
-function promptManualHeartRate() {
-  const val = prompt('Ingresa las pulsaciones (bpm) de tu reloj Carbinox Blaze:', rideState.hr || '142');
-  if (!val) return;
-  const hr = parseInt(val, 10);
-  if (hr >= 40 && hr <= 220) {
-    rideState.hr = hr;
-    document.getElementById('live-hr').textContent = hr + ' bpm';
-    document.getElementById('carbinox-status').textContent = 'Pulso: ' + hr + ' bpm';
-    showToast('Pulso Carbinox actualizado: ' + hr + ' bpm');
+function updateDetailHrDisplay() {
+  if (!currentDetailActivity) return;
+  const a = currentDetailActivity;
+  if (a.avgHr || a.maxHr) {
+    const parts = [];
+    if (a.avgHr) parts.push(`Prom: ${a.avgHr} bpm`);
+    if (a.maxHr) parts.push(`Máx: ${a.maxHr} bpm`);
+    document.getElementById('det-hr-label').textContent = parts.join('  •  ');
+  } else {
+    document.getElementById('det-hr-label').textContent = 'No registrado';
   }
 }
 
@@ -1406,7 +1458,8 @@ function parseXmlTrack(xmlText, fileName) {
     avgSpeed: +(dist / (dur / 3600)).toFixed(1),
     maxSpeed: 36.0,
     elevGain: Math.round(elev),
-    avgHr: rideState.hr || null,
+    avgHr: rideState.avgHr || null,
+    maxHr: rideState.maxHr || null,
     calories: Math.round(dist * 28),
     points: pts,
     photos: []
@@ -1433,7 +1486,7 @@ function parseFitBinary(buffer, fileName) {
     }
   }
   if (pts.length < 2) {
-    showToast('Archivo .FIT sin traza GPS (exporta como GPX desde tu app)');
+    showToast('Archivo .FIT sin traza GPS (exporta como GPX desde CYCPLUS Fit)');
     return;
   }
   let dist = 0;
@@ -1448,7 +1501,8 @@ function parseFitBinary(buffer, fileName) {
     avgSpeed: 23.0,
     maxSpeed: 38.0,
     elevGain: 240,
-    avgHr: rideState.hr || null,
+    avgHr: rideState.avgHr || null,
+    maxHr: rideState.maxHr || null,
     calories: Math.round(dist * 28),
     points: pts,
     photos: []
@@ -1668,25 +1722,30 @@ function renderActivitiesList() {
     el.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center text-xs text-slate-400">No se encontraron rutas en el historial.</div>';
     return;
   }
-  el.innerHTML = filtered.map(a => `
-    <div onclick="openActivityDetail('${a.id}')" class="bg-slate-900 hover:bg-slate-800/90 border border-slate-800 rounded-3xl p-4 cursor-pointer transition space-y-2.5">
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0">
-          <h3 class="text-sm font-extrabold text-white truncate">${a.title}</h3>
-          <p class="text-[11px] text-slate-400 truncate">${new Date(a.date).toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} • ${a.bike}${a.avgHr ? ' • ❤️ ' + a.avgHr + ' bpm' : ''}</p>
+  el.innerHTML = filtered.map(a => {
+    const hrTag = (a.avgHr || a.maxHr)
+      ? ` • ❤️ ${a.avgHr || '--'}/${a.maxHr || '--'} bpm`
+      : '';
+    return `
+      <div onclick="openActivityDetail('${a.id}')" class="bg-slate-900 hover:bg-slate-800/90 border border-slate-800 rounded-3xl p-4 cursor-pointer transition space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-white truncate">${a.title}</h3>
+            <p class="text-[11px] text-slate-400 truncate">${new Date(a.date).toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} • ${a.bike}${hrTag}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-orange-500/15 text-orange-400 text-xs font-extrabold flex items-center gap-1 shrink-0">
+            <i class="ph-fill ph-play-circle"></i> Flyover
+          </span>
         </div>
-        <span class="px-2.5 py-1 rounded-xl bg-orange-500/15 text-orange-400 text-xs font-extrabold flex items-center gap-1 shrink-0">
-          <i class="ph-fill ph-play-circle"></i> Flyover
-        </span>
+        <div class="grid grid-cols-4 gap-2 bg-slate-950 rounded-2xl p-2.5 text-center">
+          <div><span class="text-[9px] text-slate-400 block uppercase">Dist</span><span class="mono text-xs font-extrabold text-white">${a.distanceKm} km</span></div>
+          <div><span class="text-[9px] text-slate-400 block uppercase">Tiempo</span><span class="mono text-xs font-extrabold text-emerald-400">${formatDuration(a.durationSec).slice(0,5)}</span></div>
+          <div><span class="text-[9px] text-slate-400 block uppercase">Media</span><span class="mono text-xs font-extrabold text-amber-400">${a.avgSpeed} km/h</span></div>
+          <div><span class="text-[9px] text-slate-400 block uppercase">Desnivel</span><span class="mono text-xs font-extrabold text-sky-400">+${a.elevGain}m</span></div>
+        </div>
       </div>
-      <div class="grid grid-cols-4 gap-2 bg-slate-950 rounded-2xl p-2.5 text-center">
-        <div><span class="text-[9px] text-slate-400 block uppercase">Dist</span><span class="mono text-xs font-extrabold text-white">${a.distanceKm} km</span></div>
-        <div><span class="text-[9px] text-slate-400 block uppercase">Tiempo</span><span class="mono text-xs font-extrabold text-emerald-400">${formatDuration(a.durationSec).slice(0,5)}</span></div>
-        <div><span class="text-[9px] text-slate-400 block uppercase">Media</span><span class="mono text-xs font-extrabold text-amber-400">${a.avgSpeed} km/h</span></div>
-        <div><span class="text-[9px] text-slate-400 block uppercase">Desnivel</span><span class="mono text-xs font-extrabold text-sky-400">+${a.elevGain}m</span></div>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function openActivityDetail(id) {
@@ -1695,7 +1754,7 @@ function openActivityDetail(id) {
   currentDetailActivity = act;
   document.getElementById('det-title').textContent = act.title;
   document.getElementById('det-meta').textContent = `${new Date(act.date).toLocaleDateString('es-ES')} • ${act.bike}`;
-  document.getElementById('det-hr-label').textContent = act.avgHr ? `${act.avgHr} bpm promedio` : 'No registrado';
+  updateDetailHrDisplay();
   document.getElementById('det-metrics-grid').innerHTML = `
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 text-center"><span class="text-[10px] text-slate-400 block">Distancia</span><span class="mono text-sm font-black text-white">${act.distanceKm} km</span></div>
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 text-center"><span class="text-[10px] text-slate-400 block">Tiempo</span><span class="mono text-sm font-black text-emerald-400">${formatDuration(act.durationSec)}</span></div>
@@ -1729,20 +1788,6 @@ function openActivityDetail(id) {
 
   document.getElementById('detail-modal').classList.remove('hidden');
   setTimeout(() => renderDetailMap(act), 150);
-}
-
-function editDetailHeartRate() {
-  if (!currentDetailActivity) return;
-  const val = prompt('Pulso promedio (bpm) registrado en tu Carbinox Blaze:', currentDetailActivity.avgHr || '145');
-  if (!val) return;
-  const hr = parseInt(val, 10);
-  if (hr >= 40 && hr <= 220) {
-    currentDetailActivity.avgHr = hr;
-    saveActivities();
-    document.getElementById('det-hr-label').textContent = `${hr} bpm promedio`;
-    renderActivitiesList();
-    showToast('Pulso guardado en la ruta');
-  }
 }
 
 function deleteCurrentActivity() {
@@ -1824,6 +1869,10 @@ function downloadRelivePostcard() {
   ctx.fillText(`Ciclista: ${userSettings.name} | Bici: ${currentDetailActivity.bike}`, 40, 165);
   ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 42px monospace';
   ctx.fillText(`${currentDetailActivity.distanceKm} km   +${currentDetailActivity.elevGain} m   ${currentDetailActivity.avgSpeed} km/h`, 40, 260);
+  if (currentDetailActivity.avgHr || currentDetailActivity.maxHr) {
+    ctx.fillStyle = '#fb7185'; ctx.font = 'bold 24px monospace';
+    ctx.fillText(`Carbinox Blaze: Prom ${currentDetailActivity.avgHr || '--'} bpm | Máx ${currentDetailActivity.maxHr || '--'} bpm`, 40, 320);
+  }
   const link = document.createElement('a');
   link.download = 'velotrack-postal.png';
   link.href = c.toDataURL('image/png');
@@ -1891,12 +1940,12 @@ function renderStatsView() {
   const maxDistAct = [...activities].sort((a, b) => b.distanceKm - a.distanceKm)[0];
   const maxSpdAct = [...activities].sort((a, b) => b.maxSpeed - a.maxSpeed)[0];
   const maxElevAct = [...activities].sort((a, b) => b.elevGain - a.elevGain)[0];
-  const maxDurAct = [...activities].sort((a, b) => b.durationSec - a.durationSec)[0];
+  const maxHrAct = [...activities].filter(a => a.maxHr).sort((a, b) => b.maxHr - a.maxHr)[0];
   document.getElementById('pr-list').innerHTML = [
     { label: 'Mayor Distancia', val: maxDistAct ? maxDistAct.distanceKm + ' km' : '--', sub: maxDistAct?.title || '' },
     { label: 'Velocidad Punta', val: maxSpdAct ? maxSpdAct.maxSpeed + ' km/h' : '--', sub: maxSpdAct?.title || '' },
     { label: 'Mayor Ascenso', val: maxElevAct ? '+' + maxElevAct.elevGain + ' m' : '--', sub: maxElevAct?.title || '' },
-    { label: 'Mayor Duración', val: maxDurAct ? formatDuration(maxDurAct.durationSec) : '--', sub: maxDurAct?.title || '' }
+    { label: 'Pulso Máx Carbinox', val: maxHrAct ? maxHrAct.maxHr + ' bpm' : '--', sub: maxHrAct?.title || '' }
   ].map(r => `
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
       <div class="text-[10px] text-slate-400 uppercase font-bold">${r.label}</div>
