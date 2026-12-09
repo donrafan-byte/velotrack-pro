@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#090d16">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>VeloTrack Pro - Telemetría & Entrenamiento MTB</title>
+  <title>VeloTrack Pro - Ciclismo & Running</title>
   <script>
     const manifestData = {
-      name: "VeloTrack Pro - Telemetría MTB",
+      name: "VeloTrack Pro - Ciclismo & Running",
       short_name: "VeloTrack",
       start_url: location.href,
       display: "standalone",
@@ -57,8 +57,8 @@
   <!-- TOP HEADER -->
   <header class="sticky top-0 z-40 bg-[#090d16]/95 backdrop-blur-md border-b border-slate-800/80 px-3 py-2.5 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20 shrink-0">
-        <i class="ph-bold ph-mountains text-white text-xl"></i>
+      <div id="brand-icon-box" class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20 shrink-0">
+        <i id="brand-icon" class="ph-bold ph-bicycle text-white text-xl"></i>
       </div>
       <div class="truncate">
         <h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-none text-white flex items-center gap-1.5">
@@ -76,7 +76,7 @@
       <button onclick="openShareModal()" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-emerald-400 border border-slate-700/70 transition" title="Compartir App">
         <i class="ph-bold ph-share-network text-lg"></i>
       </button>
-      <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-400 border border-slate-700/70 transition" title="Configuración Perfil y Bici">
+      <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-400 border border-slate-700/70 transition" title="Configuración Perfil y Equipo">
         <i class="ph-bold ph-gear text-lg"></i>
       </button>
       <label class="cursor-pointer px-2.5 py-2 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 text-orange-400 border border-orange-500/30 text-xs font-bold flex items-center gap-1 transition" title="Subir archivo .GPX, .FIT o .TCX">
@@ -90,8 +90,18 @@
   <!-- MAIN CONTENT -->
   <main class="flex-1 pb-24 max-w-3xl w-full mx-auto px-3 pt-3">
 
-    <!-- ==================== TAB 1: EN VIVO (CICLOCOMPUTADOR) ==================== -->
+    <!-- ==================== TAB 1: EN VIVO ==================== -->
     <section id="view-live" class="space-y-3">
+
+      <!-- Sport Mode Switcher: Ciclismo vs Running -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-900 border border-slate-800 p-1.5 rounded-2xl">
+        <button onclick="setSportMode('cycling')" id="sport-btn-cycling" class="py-2 rounded-xl text-xs font-black bg-orange-500 text-slate-950 flex items-center justify-center gap-1.5 transition">
+          <i class="ph-bold ph-bicycle text-base"></i> Ciclismo MTB
+        </button>
+        <button onclick="setSportMode('running')" id="sport-btn-running" class="py-2 rounded-xl text-xs font-black text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition">
+          <i class="ph-bold ph-person-simple-run text-base"></i> Running
+        </button>
+      </div>
 
       <!-- Active Workout Interval Banner -->
       <div id="active-workout-banner" class="hidden bg-gradient-to-r from-indigo-950 to-slate-900 border border-indigo-500/40 rounded-2xl p-3 shadow-lg">
@@ -153,15 +163,15 @@
           </div>
         </div>
 
-        <!-- Primary Speed + Time Hero -->
+        <!-- Primary Speed/Pace + Time Hero -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-[#0b1120] border border-slate-800/90 rounded-2xl p-3 flex flex-col justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Velocidad Actual</span>
+            <span id="primary-metric-label" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Velocidad Actual</span>
             <div class="flex items-baseline gap-1 mt-1">
               <span id="live-speed" class="mono text-4xl sm:text-5xl font-black text-white leading-none">0.0</span>
-              <span class="text-xs font-bold text-orange-400">km/h</span>
+              <span id="primary-metric-unit" class="text-xs font-bold text-orange-400">km/h</span>
             </div>
-            <div class="text-[11px] text-slate-400 mt-1">Máx: <span id="live-max-speed" class="mono text-slate-200 font-bold">0.0</span> km/h</div>
+            <div id="primary-metric-sub" class="text-[11px] text-slate-400 mt-1">Máx: <span id="live-max-speed" class="mono text-slate-200 font-bold">0.0</span> km/h</div>
           </div>
 
           <div class="bg-[#0b1120] border border-slate-800/90 rounded-2xl p-3 flex flex-col justify-between">
@@ -169,7 +179,7 @@
             <div class="mt-1">
               <span id="live-duration" class="mono text-3xl sm:text-4xl font-black text-emerald-400 leading-none">00:00:00</span>
             </div>
-            <div class="text-[11px] text-slate-400 mt-1">Media: <span id="live-avg-speed" class="mono text-slate-200 font-bold">0.0</span> km/h</div>
+            <div id="secondary-metric-sub" class="text-[11px] text-slate-400 mt-1">Media: <span id="live-avg-speed" class="mono text-slate-200 font-bold">0.0</span> km/h</div>
           </div>
         </div>
 
@@ -184,16 +194,16 @@
             <div class="mono text-lg font-extrabold text-sky-400 mt-0.5"><span id="live-elevation">0</span> <span class="text-[10px] text-slate-400">m</span></div>
           </div>
           <div class="bg-[#0b1120] border border-slate-800/80 rounded-xl p-2.5 text-center">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Potencia / Cal</div>
-            <div class="mono text-sm font-extrabold text-amber-400 mt-1"><span id="live-watts">0</span>W • <span id="live-calories">0</span>k</div>
+            <div id="third-box-label" class="text-[10px] font-bold text-slate-400 uppercase">Potencia / Cal</div>
+            <div id="third-box-val" class="mono text-sm font-extrabold text-amber-400 mt-1"><span id="live-watts">0</span>W • <span id="live-calories">0</span>k</div>
           </div>
         </div>
 
-        <!-- Carbinox Blaze HR (Promedio / Máximo) + Grade Strip -->
+        <!-- Grade & Cadence/Speed Strip -->
         <div class="grid grid-cols-2 gap-2 bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-center">
-          <div onclick="openCarbinoxHrModal('live')" class="cursor-pointer hover:bg-slate-900 rounded-lg py-0.5 transition" title="Toca para registrar pulso promedio y máximo del Carbinox Blaze">
-            <span class="text-[10px] text-slate-400 block">Carbinox Blaze (Prom / Máx) <i class="ph-bold ph-pencil-simple text-rose-400"></i></span>
-            <span id="live-hr" class="mono text-sm font-extrabold text-rose-400">-- / -- bpm</span>
+          <div class="py-0.5">
+            <span id="strip-left-label" class="text-[10px] text-slate-400 block">Ritmo Equivalente</span>
+            <span id="live-pace-alt" class="mono text-sm font-extrabold text-cyan-400">--:-- /km</span>
           </div>
           <div class="border-l border-slate-800 py-0.5">
             <span class="text-[10px] text-slate-400 block">Pendiente Actual</span>
@@ -204,7 +214,7 @@
         <!-- Primary Action Controls -->
         <div class="flex items-center gap-2 pt-1">
           <button id="btn-start-ride" onclick="startRide()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-sm uppercase tracking-wide shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
-            <i class="ph-fill ph-play text-lg"></i> Iniciar Ruta
+            <i class="ph-fill ph-play text-lg"></i> <span id="btn-start-label">Iniciar Ruta</span>
           </button>
           <button id="btn-pause-ride" onclick="togglePauseRide()" class="hidden flex-1 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm uppercase tracking-wide flex items-center justify-center gap-2 transition">
             <i class="ph-fill ph-pause text-lg"></i> Pausar
@@ -214,11 +224,11 @@
           </button>
         </div>
 
-        <!-- MTB Simulator Bar -->
+        <!-- Simulator Bar -->
         <div id="simulator-controls" class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <input type="checkbox" id="sim-toggle" onchange="toggleSimulator()" class="w-4 h-4 accent-orange-500 rounded">
-            <label for="sim-toggle" class="text-xs font-bold text-slate-300 cursor-pointer">Simulador Ruta MTB (Prueba sin GPS)</label>
+            <label for="sim-toggle" class="text-xs font-bold text-slate-300 cursor-pointer">Simulador GPS (Prueba sin señal)</label>
           </div>
           <div class="flex items-center gap-1">
             <button onclick="setSimSpeed(1)" class="sim-spd-btn px-2 py-1 rounded text-[11px] font-bold bg-orange-500 text-slate-950" data-spd="1">1x</button>
@@ -260,19 +270,30 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: CICLOS DE ENTRENAMIENTO ==================== -->
+    <!-- ==================== TAB 2: CICLOS DE ENTRENAMIENTO (CICLISMO & RUNNING) ==================== -->
     <section id="view-training" class="hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4">
-        <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-white">Ciclos de Entrenamiento MTB</h2>
-            <p class="text-xs text-slate-400">Planes estructurados con guía de intervalos en vivo</p>
+            <h2 class="text-base font-extrabold text-white">Planes de Entrenamiento</h2>
+            <p class="text-xs text-slate-400">Ciclos estructurados para Ciclismo MTB y Running</p>
           </div>
           <span id="training-progress-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">0% Completado</span>
         </div>
 
+        <!-- Sport Filter in Training -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+          <button onclick="selectTrainingSport('cycling')" class="train-sport-btn py-2 rounded-xl text-xs font-extrabold bg-orange-500 text-slate-950 flex items-center justify-center gap-1" data-tsport="cycling">
+            <i class="ph-bold ph-bicycle"></i> Ciclismo MTB
+          </button>
+          <button onclick="selectTrainingSport('running')" class="train-sport-btn py-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white flex items-center justify-center gap-1" data-tsport="running">
+            <i class="ph-bold ph-person-simple-run"></i> Running
+          </button>
+        </div>
+
+        <!-- Level Selector -->
         <div class="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
-          <button onclick="selectTrainingLevel('basico')" class="train-lvl-btn py-2 rounded-xl text-xs font-extrabold bg-orange-500 text-slate-950 transition" data-lvl="basico">Básico</button>
+          <button onclick="selectTrainingLevel('basico')" class="train-lvl-btn py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-white transition" data-lvl="basico">Básico</button>
           <button onclick="selectTrainingLevel('intermedio')" class="train-lvl-btn py-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition" data-lvl="intermedio">Intermedio</button>
           <button onclick="selectTrainingLevel('avanzado')" class="train-lvl-btn py-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition" data-lvl="avanzado">Avanzado</button>
         </div>
@@ -281,70 +302,17 @@
       <div id="training-sessions-list" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== TAB 3: RELOJ CARBINOX BLAZE & SUBIR ARCHIVO ==================== -->
-    <section id="view-devices" class="hidden space-y-4">
-      <!-- Carbinox Blaze Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-              <i class="ph-bold ph-watch text-rose-400"></i> Reloj Carbinox Blaze (Type R / S)
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Registro de frecuencia cardíaca promedio y máxima de Carbinox Pro</p>
-          </div>
-          <span id="carbinox-status" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-[11px] font-bold text-rose-300">Listo</span>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Mantén tu <strong class="text-white">Carbinox Blaze</strong> conectado a <strong class="text-amber-400">Carbinox Pro</strong> durante el rodaje para no interrumpir su registro cardíaco. Al consultar tu reloj o finalizar la salida, registra aquí tu <strong class="text-rose-400">Pulso Promedio</strong> y <strong class="text-rose-400">Pulso Máximo</strong>:
-          </p>
-          <div class="grid grid-cols-2 gap-2.5 text-center">
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
-              <span class="text-[10px] text-slate-400 uppercase block">Pulso Promedio Actual</span>
-              <span id="dev-avg-hr" class="mono text-lg font-black text-rose-400">-- bpm</span>
-            </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
-              <span class="text-[10px] text-slate-400 uppercase block">Pulso Máximo Actual</span>
-              <span id="dev-max-hr" class="mono text-lg font-black text-amber-400">-- bpm</span>
-            </div>
-          </div>
-          <button onclick="openCarbinoxHrModal('live')" class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
-            <i class="ph-bold ph-heartbeat"></i> Registrar Pulso Promedio y Máximo
-          </button>
-        </div>
-      </div>
-
-      <!-- Subir Archivo de Ruta (CYCPLUS M1 / GPX / FIT / TCX) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
-        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-          <i class="ph-bold ph-file-arrow-up text-orange-400"></i> Subir Archivo de Ruta (CYCPLUS M1)
-        </h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Sube las actividades exportadas desde <strong class="text-slate-200">CYCPLUS Fit</strong> o extraídas por cable desde tu ciclocomputador (<code class="text-orange-400">.GPX</code>, <code class="text-orange-400">.FIT</code> o <code class="text-orange-400">.TCX</code>) para guardarlas en tu historial y reproducirlas en el mapa y Flyover:
-        </p>
-        <label class="cursor-pointer w-full py-5 rounded-2xl border-2 border-dashed border-orange-500/50 hover:border-orange-400 bg-slate-950/80 flex flex-col items-center justify-center gap-1.5 text-center transition">
-          <div class="w-11 h-11 rounded-2xl bg-orange-500/15 flex items-center justify-center text-orange-400">
-            <i class="ph-bold ph-upload-simple text-2xl"></i>
-          </div>
-          <span class="text-sm font-extrabold text-white">Toca aquí para subir archivo (.GPX / .FIT / .TCX)</span>
-          <span class="text-[11px] text-slate-400">Se agregará automáticamente a tu Historial de Rutas</span>
-          <input type="file" accept=".fit,.gpx,.tcx,.json" class="hidden" onchange="handleFileImport(event)">
-        </label>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: HISTORIAL DE RUTAS ==================== -->
+    <!-- ==================== TAB 3: HISTORIAL DE ACTIVIDADES ==================== -->
     <section id="view-history" class="hidden space-y-3">
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-white">Historial de Rutas</h2>
-            <p class="text-xs text-slate-400">Todas tus salidas grabadas e importadas</p>
+            <h2 class="text-base font-extrabold text-white">Historial de Actividades</h2>
+            <p class="text-xs text-slate-400">Rutas de ciclismo y sesiones de running</p>
           </div>
           <div class="flex items-center gap-1.5">
             <label class="cursor-pointer px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-black flex items-center gap-1 shadow">
-              <i class="ph-bold ph-upload-simple"></i> Subir Ruta
+              <i class="ph-bold ph-upload-simple"></i> Subir GPX/FIT
               <input type="file" accept=".fit,.gpx,.tcx,.json" class="hidden" onchange="handleFileImport(event)">
             </label>
             <button onclick="exportAllJSON()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200" title="Descargar Respaldo JSON">
@@ -353,9 +321,10 @@
           </div>
         </div>
 
+        <!-- Totals Strip in History -->
         <div class="grid grid-cols-3 gap-2 bg-slate-950 border border-slate-800/90 rounded-2xl p-2.5 text-center">
           <div>
-            <span class="text-[10px] text-slate-400 uppercase block">Salidas</span>
+            <span class="text-[10px] text-slate-400 uppercase block">Sesiones</span>
             <span id="hist-count" class="mono text-sm font-black text-white">0</span>
           </div>
           <div class="border-x border-slate-800">
@@ -368,28 +337,42 @@
           </div>
         </div>
 
+        <!-- Sport Filter Chips + Search -->
+        <div class="flex gap-1.5">
+          <button onclick="setHistorySportFilter('all')" class="hist-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-slate-950" data-hfilter="all">Todas</button>
+          <button onclick="setHistorySportFilter('cycling')" class="hist-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300" data-hfilter="cycling">Ciclismo</button>
+          <button onclick="setHistorySportFilter('running')" class="hist-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300" data-hfilter="running">Running</button>
+        </div>
+
         <div class="relative">
           <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-          <input type="text" id="history-search" oninput="renderActivitiesList()" placeholder="Buscar ruta por nombre, fecha o bicicleta..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
+          <input type="text" id="history-search" oninput="renderActivitiesList()" placeholder="Buscar por nombre, fecha o equipo..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
         </div>
       </div>
 
       <div id="activities-list" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== TAB 5: ESTADÍSTICA Y DESARROLLO ==================== -->
+    <!-- ==================== TAB 4: ESTADÍSTICA Y DESARROLLO ==================== -->
     <section id="view-stats" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold text-white">Estadística y Desarrollo</h2>
-            <p class="text-xs text-slate-400">Evolución de volumen, desnivel, zonas y récords personales</p>
+            <p class="text-xs text-slate-400">Rendimiento acumulado por disciplina</p>
           </div>
-          <select id="stats-period-select" onchange="renderStatsView()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white">
-            <option value="all">Histórico Total</option>
-            <option value="month">Últimos 30 días</option>
-            <option value="week">Últimos 7 días</option>
-          </select>
+          <div class="flex gap-1.5">
+            <select id="stats-sport-select" onchange="renderStatsView()" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-white">
+              <option value="all">Todos</option>
+              <option value="cycling">Ciclismo</option>
+              <option value="running">Running</option>
+            </select>
+            <select id="stats-period-select" onchange="renderStatsView()" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-white">
+              <option value="all">Total</option>
+              <option value="month">30 días</option>
+              <option value="week">7 días</option>
+            </select>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -402,7 +385,7 @@
             <div id="stat-total-elev" class="mono text-xl font-black text-sky-400 mt-0.5">0 m</div>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-            <span class="text-[10px] font-bold text-slate-400 uppercase">Tiempo Sillín</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Tiempo Activo</span>
             <div id="stat-total-time" class="mono text-xl font-black text-emerald-400 mt-0.5">0h 0m</div>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
@@ -413,7 +396,7 @@
 
         <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-slate-300">Evolución de Distancia por Salida (km)</span>
+            <span class="text-xs font-bold text-slate-300">Evolución de Distancia por Sesión (km)</span>
             <span id="stat-avg-pace" class="text-[11px] font-bold text-orange-400">Media: 0.0 km/h</span>
           </div>
           <canvas id="stats-chart-canvas" class="w-full h-40"></canvas>
@@ -421,7 +404,7 @@
 
         <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-300">Zonas Cardíacas Carbinox (<span id="stat-max-hr-label">175</span> bpm máx)</span>
+            <span class="text-xs font-bold text-slate-300">Zonas de Entrenamiento (<span id="stat-max-hr-label">175</span> bpm máx)</span>
           </div>
           <div id="zones-breakdown-list" class="space-y-1.5 text-xs"></div>
         </div>
@@ -435,12 +418,12 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 6: AMIGOS Y RETOS ==================== -->
+    <!-- ==================== TAB 5: AMIGOS Y RETOS ==================== -->
     <section id="view-friends" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-base font-extrabold text-white">Pelotón y Amigos</h2>
+            <h2 class="text-base font-extrabold text-white">Grupo y Amigos</h2>
             <p class="text-xs text-slate-400">Compara kilómetros semanales y envía Kudos</p>
           </div>
           <button onclick="openShareModal()" class="px-3 py-1.5 rounded-xl bg-orange-500 text-slate-950 font-extrabold text-xs flex items-center gap-1">
@@ -469,9 +452,9 @@
 
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR -->
+  <!-- BOTTOM NAVIGATION BAR (5 TABS LIMPIOS SIN CARBINOX) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#090d16]/95 backdrop-blur-lg border-t border-slate-800/90 pb-safe">
-    <div class="max-w-3xl mx-auto grid grid-cols-6 py-1.5 px-1">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 py-1.5 px-1">
       <button onclick="switchTab('live')" class="nav-btn flex flex-col items-center justify-center py-1 text-orange-400" data-tab="live">
         <i class="ph-fill ph-navigation-arrow text-xl"></i>
         <span class="text-[10px] font-bold mt-0.5">En Vivo</span>
@@ -479,10 +462,6 @@
       <button onclick="switchTab('training')" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white" data-tab="training">
         <i class="ph-bold ph-barbell text-xl"></i>
         <span class="text-[10px] font-bold mt-0.5">Plan</span>
-      </button>
-      <button onclick="switchTab('devices')" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white" data-tab="devices">
-        <i class="ph-bold ph-watch text-xl"></i>
-        <span class="text-[10px] font-bold mt-0.5">Carbinox</span>
       </button>
       <button onclick="switchTab('history')" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white" data-tab="history">
         <i class="ph-bold ph-list-dashes text-xl"></i>
@@ -499,38 +478,12 @@
     </div>
   </nav>
 
-  <!-- ==================== MODAL: PULSO CARBINOX BLAZE (PROMEDIO Y MÁXIMO) ==================== -->
-  <div id="carbinox-hr-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-          <i class="ph-bold ph-heartbeat text-rose-400"></i> Pulso Carbinox Blaze
-        </h3>
-        <button onclick="closeModal('carbinox-hr-modal')" class="p-1.5 rounded-lg bg-slate-800 text-slate-300"><i class="ph-bold ph-x"></i></button>
-      </div>
-      <p class="text-xs text-slate-400">Ingresa los valores de frecuencia cardíaca registrados en tu reloj o en la app Carbinox Pro:</p>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-[11px] font-bold text-rose-300 block mb-1">Pulso Promedio (bpm)</label>
-          <input type="number" id="input-avg-hr" min="40" max="220" placeholder="Ej. 142" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white mono font-bold">
-        </div>
-        <div>
-          <label class="text-[11px] font-bold text-amber-300 block mb-1">Pulso Máximo (bpm)</label>
-          <input type="number" id="input-max-hr" min="40" max="230" placeholder="Ej. 171" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white mono font-bold">
-        </div>
-      </div>
-      <button onclick="saveCarbinoxHrValues()" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm">
-        Guardar Pulsaciones
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: CONFIGURACIÓN PERFIL Y BICICLETA ==================== -->
+  <!-- ==================== MODAL: CONFIGURACIÓN PERFIL, BICICLETA Y CALZADO RUNNING ==================== -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-          <i class="ph-bold ph-sliders text-amber-400"></i> Configuración de Ciclista y Bicicleta
+          <i class="ph-bold ph-sliders text-amber-400"></i> Configuración de Atleta y Equipo
         </h3>
         <button onclick="closeModal('settings-modal')" class="p-1.5 rounded-lg bg-slate-800 text-slate-300"><i class="ph-bold ph-x"></i></button>
       </div>
@@ -539,7 +492,7 @@
         <h4 class="text-xs font-extrabold uppercase text-orange-400">Datos Personales y Biométricos</h4>
         <div class="grid grid-cols-2 gap-2.5">
           <div class="col-span-2">
-            <label class="text-[11px] text-slate-400 block mb-1">Nombre / Alias del Ciclista</label>
+            <label class="text-[11px] text-slate-400 block mb-1">Nombre / Alias</label>
             <input type="text" id="cfg-name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
           </div>
           <div>
@@ -560,20 +513,19 @@
           </div>
         </div>
 
-        <h4 class="text-xs font-extrabold uppercase text-sky-400 pt-2">Especificaciones de la Bicicleta</h4>
+        <h4 class="text-xs font-extrabold uppercase text-sky-400 pt-2">Equipo Ciclismo & Running</h4>
         <div class="grid grid-cols-2 gap-2.5">
           <div class="col-span-2">
             <label class="text-[11px] text-slate-400 block mb-1">Marca / Modelo de Bicicleta</label>
             <input type="text" id="cfg-bike-name" placeholder="Ej. MTB Montañera 29 Monoplato" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
           </div>
           <div>
-            <label class="text-[11px] text-slate-400 block mb-1">Modalidad</label>
+            <label class="text-[11px] text-slate-400 block mb-1">Modalidad Bici</label>
             <select id="cfg-bike-type" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
               <option value="MTB Rígida">MTB Rígida</option>
               <option value="MTB Doble">MTB Doble Suspensión</option>
               <option value="Ruta">Ruta / Carretera</option>
               <option value="Gravel">Gravel</option>
-              <option value="Urbana">Urbana / Híbrida</option>
             </select>
           </div>
           <div>
@@ -600,8 +552,8 @@
             <input type="number" id="cfg-bike-weight" step="0.5" min="6" max="25" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white mono">
           </div>
           <div class="col-span-2">
-            <label class="text-[11px] text-slate-400 block mb-1">Transmisión / Desarrollo</label>
-            <input type="text" id="cfg-drivetrain" placeholder="Ej. Monoplato 1x12" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <label class="text-[11px] text-slate-400 block mb-1">Zapatillas de Running</label>
+            <input type="text" id="cfg-shoes-name" placeholder="Ej. Tenis Running Asfalto / Trail" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
           </div>
         </div>
 
@@ -665,7 +617,7 @@
       </div>
 
       <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-center space-y-1">
-        <span class="text-[10px] font-bold uppercase text-slate-400">Tu Código Personal de Ciclista</span>
+        <span class="text-[10px] font-bold uppercase text-slate-400">Tu Código Personal</span>
         <div id="my-invite-code" class="mono text-2xl font-black text-orange-400 tracking-wider">VT-2301</div>
         <p class="text-[11px] text-slate-400">Compártelo para conectar en la clasificación semanal</p>
       </div>
@@ -693,13 +645,13 @@
             <i class="ph-fill ph-play-circle"></i> Flyover Relive
           </button>
           <button onclick="exportCurrentGPX()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-sky-400">GPX</button>
-          <button onclick="deleteCurrentActivity()" class="px-2.5 py-1.5 rounded-xl bg-rose-950 text-rose-300 text-xs font-bold" title="Eliminar ruta"><i class="ph-bold ph-trash"></i></button>
+          <button onclick="deleteCurrentActivity()" class="px-2.5 py-1.5 rounded-xl bg-rose-950 text-rose-300 text-xs font-bold" title="Eliminar actividad"><i class="ph-bold ph-trash"></i></button>
         </div>
       </div>
 
       <div>
-        <h2 id="det-title" class="text-lg font-black text-white">Ruta MTB</h2>
-        <p id="det-meta" class="text-xs text-slate-400 mt-0.5">Fecha • Bicicleta</p>
+        <h2 id="det-title" class="text-lg font-black text-white">Actividad</h2>
+        <p id="det-meta" class="text-xs text-slate-400 mt-0.5">Fecha • Equipo</p>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
@@ -721,17 +673,6 @@
 
       <div id="det-metrics-grid" class="grid grid-cols-4 gap-2"></div>
 
-      <!-- Carbinox HR Card in Detail (Promedio & Máximo) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
-        <div class="text-xs">
-          <span class="text-slate-400 block">Pulso Carbinox Blaze (Promedio / Máximo):</span>
-          <span id="det-hr-label" class="mono text-sm font-extrabold text-rose-400">No registrado</span>
-        </div>
-        <button onclick="openCarbinoxHrModal('detail')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">
-          Editar Pulso
-        </button>
-      </div>
-
       <div id="det-photos-section" class="hidden space-y-2">
         <h3 class="text-xs font-extrabold uppercase text-amber-400">Fotos Geolocalizadas en Ruta</h3>
         <div id="det-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
@@ -750,14 +691,14 @@
 <script>
 // ==================== STATE & STORAGE ====================
 const STORAGE_KEYS = {
-  ACTIVITIES: 'velotrack_activities_v4',
-  SETTINGS: 'velotrack_settings_v4',
-  TRAINING: 'velotrack_training_v4',
-  FRIENDS: 'velotrack_friends_v4'
+  ACTIVITIES: 'velotrack_activities_v5',
+  SETTINGS: 'velotrack_settings_v5',
+  TRAINING: 'velotrack_training_v5',
+  FRIENDS: 'velotrack_friends_v5'
 };
 
 let userSettings = {
-  name: 'Ciclista MTB',
+  name: 'Atleta MTB & Run',
   age: 45,
   weight: 80,
   height: 175,
@@ -767,22 +708,25 @@ let userSettings = {
   frameSize: 'L',
   wheelSize: '29',
   bikeWeight: 13.5,
-  drivetrain: 'Monoplato 1x12',
+  shoesName: 'Zapatillas Running Trail',
   autoPause: true,
   soundCues: true,
   inviteCode: 'VT-2301'
 };
 
+let currentSport = 'cycling'; // 'cycling' | 'running'
+let historySportFilter = 'all';
 let activities = [];
 let completedWorkouts = {};
 let friendsList = [
-  { id: 'f1', name: 'Carlos Mendoza', code: 'VT-8841', weeklyKm: 64.5, weeklyElev: 780, lastRide: 'Ascenso Piedemonte 28 km', kudos: 4, liked: false },
-  { id: 'f2', name: 'Andrés Silva', code: 'VT-4920', weeklyKm: 48.2, weeklyElev: 520, lastRide: 'Circuito Zona Baja 22 km', kudos: 3, liked: false }
+  { id: 'f1', name: 'Carlos Mendoza', code: 'VT-8841', weeklyKm: 64.5, weeklyElev: 780, lastRide: 'MTB Piedemonte 28 km', kudos: 4, liked: false },
+  { id: 'f2', name: 'Andrés Silva', code: 'VT-4920', weeklyKm: 32.0, weeklyElev: 310, lastRide: 'Running 10K Valle Verde', kudos: 3, liked: false }
 ];
 
 let rideState = {
   active: false,
   paused: false,
+  sport: 'cycling',
   startTime: null,
   elapsedSec: 0,
   distanceKm: 0,
@@ -791,8 +735,6 @@ let rideState = {
   currentSpeed: 0,
   currentAlt: 120,
   currentGrade: 0,
-  avgHr: null,
-  maxHr: null,
   points: [],
   photos: [],
   simMode: false,
@@ -800,7 +742,6 @@ let rideState = {
   simStep: 0
 };
 
-let hrModalTarget = 'live';
 let watchId = null;
 let rideTimer = null;
 let simTimer = null;
@@ -814,49 +755,65 @@ let reliveAnimTimer = null;
 let cockpitCompact = false;
 
 const TRAINING_PLANS = {
-  basico: [
-    { id: 'b1', week: 1, title: 'Base Aeróbica Suave', durationMin: 40, focus: 'Cadencia constante 85-90 rpm', blocks: [
-      { name: 'Calentamiento', mins: 10, zone: 'Z1', desc: 'Pedaleo ágil sin resistencia' },
-      { name: 'Fondo Continuo', mins: 25, zone: 'Z2', desc: 'Ritmo conversacional cómodo' },
-      { name: 'Vuelta a la Calma', mins: 5, zone: 'Z1', desc: 'Soltar piernas suave' }
-    ]},
-    { id: 'b2', week: 2, title: 'Técnica y Cadencia MTB', durationMin: 45, focus: 'Control en terreno irregular', blocks: [
-      { name: 'Calentamiento', mins: 10, zone: 'Z1', desc: 'Activación progresiva' },
-      { name: 'Bloques Cadencia Alta', mins: 25, zone: 'Z2-Z3', desc: 'Alterna 3m a 95 rpm / 2m a 80 rpm' },
-      { name: 'Enfriamiento', mins: 10, zone: 'Z1', desc: 'Recuperación completa' }
-    ]},
-    { id: 'b3', week: 3, title: 'Iniciación a Pendientes', durationMin: 50, focus: 'Fuerza controlada sentado', blocks: [
-      { name: 'Calentamiento', mins: 12, zone: 'Z1', desc: 'Terreno llano' },
-      { name: 'Subidas Moderadas', mins: 28, zone: 'Z3', desc: '3 repeticiones de 6 min subiendo' },
-      { name: 'Vuelta a la Calma', mins: 10, zone: 'Z1', desc: 'Rodaje suave' }
-    ]}
-  ],
-  intermedio: [
-    { id: 'i1', week: 1, title: 'Tempo Sostenido Sweet Spot', durationMin: 60, focus: 'Resistencia muscular umbral', blocks: [
-      { name: 'Calentamiento', mins: 15, zone: 'Z1-Z2', desc: 'Incluye 2 aceleraciones cortas' },
-      { name: 'Bloque Tempo', mins: 35, zone: 'Z3-Z4', desc: 'Esfuerzo firme 85-90% FC Máx' },
-      { name: 'Enfriamiento', mins: 10, zone: 'Z1', desc: 'Cadencia libre suave' }
-    ]},
-    { id: 'i2', week: 2, title: 'Intervalos de Escalada 4x6', durationMin: 65, focus: 'Potencia en repechos largos', blocks: [
-      { name: 'Calentamiento', mins: 15, zone: 'Z2', desc: 'Preparación progresiva' },
-      { name: 'Series Escalada', mins: 40, zone: 'Z4', desc: '4x6 min subida fuerte + 4 min recup' },
-      { name: 'Vuelta a la Calma', mins: 10, zone: 'Z1', desc: 'Bajada suave' }
-    ]}
-  ],
-  avanzado: [
-    { id: 'a1', week: 1, title: 'VO2 Máx Explosivo MTB', durationMin: 75, focus: 'Ataques en sendero técnico', blocks: [
-      { name: 'Calentamiento Pro', mins: 15, zone: 'Z2', desc: 'Activación neuromuscular' },
-      { name: 'Intervalos VO2 Máx', mins: 45, zone: 'Z5', desc: '6x3 min al 95% + 3 min Z1' },
-      { name: 'Enfriamiento', mins: 15, zone: 'Z1', desc: 'Recuperación activa' }
-    ]},
-    { id: 'a2', week: 2, title: 'Fondo Desnivel Acumulado', durationMin: 95, focus: 'Resistencia de maratón XCM', blocks: [
-      { name: 'Calentamiento', mins: 15, zone: 'Z2', desc: 'Ritmo progresivo' },
-      { name: 'Travesía Larga', mins: 65, zone: 'Z3-Z4', desc: 'Subidas sostenidas sin bajar ritmo' },
-      { name: 'Vuelta a la Calma', mins: 15, zone: 'Z1', desc: 'Soltura final' }
-    ]}
-  ]
+  cycling: {
+    basico: [
+      { id: 'cb1', week: 1, title: 'Base Aeróbica Suave MTB', durationMin: 40, focus: 'Cadencia constante 85-90 rpm', blocks: [
+        { name: 'Calentamiento', mins: 10, zone: 'Z1', desc: 'Pedaleo ágil sin resistencia' },
+        { name: 'Fondo Continuo', mins: 25, zone: 'Z2', desc: 'Ritmo conversacional cómodo' },
+        { name: 'Vuelta a la Calma', mins: 5, zone: 'Z1', desc: 'Soltar piernas suave' }
+      ]},
+      { id: 'cb2', week: 2, title: 'Iniciación a Pendientes', durationMin: 50, focus: 'Fuerza controlada sentado', blocks: [
+        { name: 'Calentamiento', mins: 12, zone: 'Z1', desc: 'Terreno llano' },
+        { name: 'Subidas Moderadas', mins: 28, zone: 'Z3', desc: '3 repeticiones de 6 min subiendo' },
+        { name: 'Vuelta a la Calma', mins: 10, zone: 'Z1', desc: 'Rodaje suave' }
+      ]}
+    ],
+    intermedio: [
+      { id: 'ci1', week: 1, title: 'Tempo Sostenido Sweet Spot', durationMin: 60, focus: 'Resistencia muscular umbral', blocks: [
+        { name: 'Calentamiento', mins: 15, zone: 'Z1-Z2', desc: 'Incluye 2 aceleraciones cortas' },
+        { name: 'Bloque Tempo', mins: 35, zone: 'Z3-Z4', desc: 'Esfuerzo firme constante' },
+        { name: 'Enfriamiento', mins: 10, zone: 'Z1', desc: 'Cadencia libre suave' }
+      ]}
+    ],
+    avanzado: [
+      { id: 'ca1', week: 1, title: 'VO2 Máx Explosivo MTB', durationMin: 75, focus: 'Ataques en sendero técnico', blocks: [
+        { name: 'Calentamiento Pro', mins: 15, zone: 'Z2', desc: 'Activación neuromuscular' },
+        { name: 'Intervalos VO2 Máx', mins: 45, zone: 'Z5', desc: '6x3 min fuerte + 3 min Z1' },
+        { name: 'Enfriamiento', mins: 15, zone: 'Z1', desc: 'Recuperación activa' }
+      ]}
+    ]
+  },
+  running: {
+    basico: [
+      { id: 'rb1', week: 1, title: 'Rodaje Base Aeróbica 5K', durationMin: 35, focus: 'Ritmo cómodo conversacional (Z2)', blocks: [
+        { name: 'Caminata + Trote Suave', mins: 8, zone: 'Z1', desc: 'Activación articular y tobillo' },
+        { name: 'Carrera Continua Z2', mins: 22, zone: 'Z2', desc: 'Ritmo estable sin jadear' },
+        { name: 'Enfriamiento', mins: 5, zone: 'Z1', desc: 'Trote muy suave y estiramiento' }
+      ]},
+      { id: 'rb2', week: 2, title: 'Cambios de Ritmo (Fartlek)', durationMin: 40, focus: 'Agilidad de zancada 170+ ppm', blocks: [
+        { name: 'Calentamiento', mins: 10, zone: 'Z1', desc: 'Trote progresivo' },
+        { name: 'Fartlek 2m/2m', mins: 24, zone: 'Z3', desc: '6x (2 min ritmo alegre + 2 min suave)' },
+        { name: 'Vuelta a la Calma', mins: 6, zone: 'Z1', desc: 'Soltar piernas' }
+      ]}
+    ],
+    intermedio: [
+      { id: 'ri1', week: 1, title: 'Series de Umbral 4x1000m', durationMin: 50, focus: 'Velocidad sostenida 10K', blocks: [
+        { name: 'Calentamiento + Técnica', mins: 12, zone: 'Z1-Z2', desc: 'Trote suave + 3 progresivos' },
+        { name: 'Bloque Series 1000m', mins: 30, zone: 'Z4', desc: '4x4 min fuerte + 3 min trote recup' },
+        { name: 'Enfriamiento', mins: 8, zone: 'Z1', desc: 'Trote regenerativo' }
+      ]}
+    ],
+    avanzado: [
+      { id: 'ra1', week: 1, title: 'Tirada Larga Progresiva 15K', durationMin: 75, focus: 'Resistencia aeróbica y cierre rápido', blocks: [
+        { name: 'Primer Tercio Suave', mins: 25, zone: 'Z2', desc: 'Ritmo controlado cómodo' },
+        { name: 'Segundo Tercio Medio', mins: 30, zone: 'Z3', desc: 'Ritmo crucero sostenido' },
+        { name: 'Cierre Rápido + Calma', mins: 20, zone: 'Z4-Z1', desc: '12 min fuertes + 8 min trote suave' }
+      ]}
+    ]
+  }
 };
 
+let currentTrainingSport = 'cycling';
 let currentTrainingLevel = 'basico';
 let activeWorkout = null;
 
@@ -865,9 +822,9 @@ let audioPlaying = false;
 let audioBeatTimer = null;
 let currentTrackIndex = 0;
 let playlist = [
-  { title: 'Ritmo Cadencia 90 RPM', artist: 'Sintetizador Rítmico', bpm: 90, type: 'synth' },
-  { title: 'Subida Constante 120 BPM', artist: 'Sintetizador Rítmico', bpm: 120, type: 'synth' },
-  { title: 'Sprint Final 136 BPM', artist: 'Sintetizador Rítmico', bpm: 136, type: 'synth' }
+  { title: 'Ritmo Cadencia 90 RPM (Bici)', artist: 'Sintetizador Rítmico', bpm: 90, type: 'synth' },
+  { title: 'Cadencia Running 172 PPM', artist: 'Sintetizador Rítmico', bpm: 172, type: 'synth' },
+  { title: 'Subida / Series 136 BPM', artist: 'Sintetizador Rítmico', bpm: 136, type: 'synth' }
 ];
 let htmlAudioEl = new Audio();
 htmlAudioEl.addEventListener('ended', () => nextTrack());
@@ -875,6 +832,7 @@ htmlAudioEl.addEventListener('ended', () => nextTrack());
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', () => {
   loadSavedData();
+  applySportModeUI();
   applySettingsToUI();
   initLiveMap();
   renderTrainingList();
@@ -888,7 +846,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (inv && inv !== userSettings.inviteCode && !friendsList.some(f => f.code === inv)) {
     friendsList.unshift({
       id: 'f_' + Date.now(),
-      name: 'Ciclista Invitado (' + inv + ')',
+      name: 'Atleta Invitado (' + inv + ')',
       code: inv,
       weeklyKm: 35.0,
       weeklyElev: 410,
@@ -913,9 +871,7 @@ function loadSavedData() {
     if (t) completedWorkouts = JSON.parse(t);
     const f = localStorage.getItem(STORAGE_KEYS.FRIENDS);
     if (f) friendsList = JSON.parse(f);
-  } catch (e) {
-    console.warn('Error cargando almacenamiento local:', e);
-  }
+  } catch (e) {}
 }
 
 function seedSampleActivities() {
@@ -937,34 +893,32 @@ function seedSampleActivities() {
   activities = [
     {
       id: 'act_1',
-      title: 'Rodaje Zona Baja - La Ceiba',
+      sport: 'cycling',
+      title: 'Rodaje MTB Zona Baja - La Ceiba',
       date: new Date(Date.now() - 86400000 * 2).toISOString(),
-      bike: userSettings.bikeName,
+      gear: userSettings.bikeName,
       distanceKm: 24.6,
       durationSec: 3420,
       avgSpeed: 25.9,
       maxSpeed: 38.4,
       elevGain: 215,
-      avgHr: 138,
-      maxHr: 164,
       calories: 640,
       points: makePts(30, 0.06, 0.05, 85, 180),
       photos: []
     },
     {
       id: 'act_2',
-      title: 'Ascenso Piedemonte Santa Apolonia',
-      date: new Date(Date.now() - 86400000 * 5).toISOString(),
-      bike: userSettings.bikeName,
-      distanceKm: 31.2,
-      durationSec: 5100,
-      avgSpeed: 22.0,
-      maxSpeed: 44.1,
-      elevGain: 590,
-      avgHr: 152,
-      maxHr: 173,
-      calories: 920,
-      points: makePts(35, -0.05, 0.08, 110, 540),
+      sport: 'running',
+      title: 'Running 8K Circuito Valle Verde',
+      date: new Date(Date.now() - 86400000 * 4).toISOString(),
+      gear: userSettings.shoesName,
+      distanceKm: 8.2,
+      durationSec: 2460,
+      avgSpeed: 12.0,
+      maxSpeed: 15.8,
+      elevGain: 95,
+      calories: 590,
+      points: makePts(24, 0.02, 0.025, 90, 80),
       photos: []
     }
   ];
@@ -975,13 +929,69 @@ function saveActivities() {
   try {
     localStorage.setItem(STORAGE_KEYS.ACTIVITIES, JSON.stringify(activities));
   } catch (e) {
-    showToast('Memoria llena: elimina rutas antiguas si agregas muchas fotos');
+    showToast('Memoria llena: elimina sesiones antiguas si agregas muchas fotos');
   }
+}
+
+// ==================== SPORT MODE (CYCLING vs RUNNING) ====================
+function setSportMode(sport) {
+  if (rideState.active) {
+    showToast('Finaliza la sesión actual antes de cambiar de deporte');
+    return;
+  }
+  currentSport = sport;
+  rideState.sport = sport;
+  applySportModeUI();
+  applySettingsToUI();
+  updateLiveTelemetryUI();
+}
+
+function applySportModeUI() {
+  const isRun = currentSport === 'running';
+  const btnCyc = document.getElementById('sport-btn-cycling');
+  const btnRun = document.getElementById('sport-btn-running');
+  const iconBox = document.getElementById('brand-icon-box');
+  const iconEl = document.getElementById('brand-icon');
+
+  if (isRun) {
+    btnRun.className = 'py-2 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 flex items-center justify-center gap-1.5 transition';
+    btnCyc.className = 'py-2 rounded-xl text-xs font-black text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition';
+    iconBox.className = 'w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shrink-0';
+    iconEl.className = 'ph-bold ph-person-simple-run text-white text-xl';
+    document.getElementById('primary-metric-label').textContent = 'Ritmo Actual';
+    document.getElementById('primary-metric-unit').textContent = 'min/km';
+    document.getElementById('primary-metric-unit').className = 'text-xs font-bold text-emerald-400';
+    document.getElementById('third-box-label').textContent = 'Zancada / Cal';
+    document.getElementById('strip-left-label').textContent = 'Velocidad Equivalente';
+    document.getElementById('btn-start-label').textContent = 'Iniciar Carrera';
+    if (livePolyline) livePolyline.setStyle({ color: '#10b981' });
+  } else {
+    btnCyc.className = 'py-2 rounded-xl text-xs font-black bg-orange-500 text-slate-950 flex items-center justify-center gap-1.5 transition';
+    btnRun.className = 'py-2 rounded-xl text-xs font-black text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition';
+    iconBox.className = 'w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shrink-0';
+    iconEl.className = 'ph-bold ph-bicycle text-white text-xl';
+    document.getElementById('primary-metric-label').textContent = 'Velocidad Actual';
+    document.getElementById('primary-metric-unit').textContent = 'km/h';
+    document.getElementById('primary-metric-unit').className = 'text-xs font-bold text-orange-400';
+    document.getElementById('third-box-label').textContent = 'Potencia / Cal';
+    document.getElementById('strip-left-label').textContent = 'Ritmo Equivalente';
+    document.getElementById('btn-start-label').textContent = 'Iniciar Ruta';
+    if (livePolyline) livePolyline.setStyle({ color: '#f97316' });
+  }
+}
+
+function speedToPaceStr(kmh) {
+  if (!kmh || kmh < 1.5) return '--:--';
+  const minPerKm = 60 / kmh;
+  const mins = Math.floor(minPerKm);
+  const secs = Math.round((minPerKm - mins) * 60);
+  if (secs === 60) return `${mins + 1}:00`;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
 // ==================== NAVIGATION & TABS ====================
 function switchTab(tab) {
-  const tabs = ['live', 'training', 'devices', 'history', 'stats', 'friends'];
+  const tabs = ['live', 'training', 'history', 'stats', 'friends'];
   tabs.forEach(t => {
     document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
   });
@@ -996,7 +1006,7 @@ function switchTab(tab) {
   if (tab === 'friends') renderFriendsView();
 }
 
-// ==================== SETTINGS (PROFILE & BIKE) ====================
+// ==================== SETTINGS ====================
 function openSettingsModal() {
   document.getElementById('cfg-name').value = userSettings.name;
   document.getElementById('cfg-age').value = userSettings.age;
@@ -1008,7 +1018,7 @@ function openSettingsModal() {
   document.getElementById('cfg-frame-size').value = userSettings.frameSize;
   document.getElementById('cfg-wheel-size').value = userSettings.wheelSize;
   document.getElementById('cfg-bike-weight').value = userSettings.bikeWeight;
-  document.getElementById('cfg-drivetrain').value = userSettings.drivetrain;
+  document.getElementById('cfg-shoes-name').value = userSettings.shoesName || 'Zapatillas Running';
   document.getElementById('cfg-autopause').checked = userSettings.autoPause;
   document.getElementById('cfg-sound-cues').checked = userSettings.soundCues;
   document.getElementById('settings-modal').classList.remove('hidden');
@@ -1016,13 +1026,11 @@ function openSettingsModal() {
 
 function autoCalcMaxHR() {
   const age = parseInt(document.getElementById('cfg-age').value, 10);
-  if (age >= 12 && age <= 95) {
-    document.getElementById('cfg-maxhr').value = 220 - age;
-  }
+  if (age >= 12 && age <= 95) document.getElementById('cfg-maxhr').value = 220 - age;
 }
 
 function saveUserSettings() {
-  userSettings.name = document.getElementById('cfg-name').value.trim() || 'Ciclista MTB';
+  userSettings.name = document.getElementById('cfg-name').value.trim() || 'Atleta MTB & Run';
   userSettings.age = parseInt(document.getElementById('cfg-age').value, 10) || 45;
   userSettings.weight = parseFloat(document.getElementById('cfg-weight').value) || 80;
   userSettings.height = parseInt(document.getElementById('cfg-height').value, 10) || 175;
@@ -1032,7 +1040,7 @@ function saveUserSettings() {
   userSettings.frameSize = document.getElementById('cfg-frame-size').value;
   userSettings.wheelSize = document.getElementById('cfg-wheel-size').value;
   userSettings.bikeWeight = parseFloat(document.getElementById('cfg-bike-weight').value) || 13.5;
-  userSettings.drivetrain = document.getElementById('cfg-drivetrain').value.trim() || '1x12';
+  userSettings.shoesName = document.getElementById('cfg-shoes-name').value.trim() || 'Zapatillas Running';
   userSettings.autoPause = document.getElementById('cfg-autopause').checked;
   userSettings.soundCues = document.getElementById('cfg-sound-cues').checked;
 
@@ -1043,8 +1051,10 @@ function saveUserSettings() {
 }
 
 function applySettingsToUI() {
-  document.getElementById('header-rider-tag').textContent =
-    `${userSettings.name} • ${userSettings.bikeType} ${userSettings.wheelSize}" (${userSettings.frameSize})`;
+  const gearLabel = currentSport === 'running'
+    ? `Running • ${userSettings.shoesName}`
+    : `${userSettings.bikeType} ${userSettings.wheelSize}" (${userSettings.frameSize})`;
+  document.getElementById('header-rider-tag').textContent = `${userSettings.name} • ${gearLabel}`;
   document.getElementById('my-invite-code').textContent = userSettings.inviteCode;
 }
 
@@ -1052,7 +1062,7 @@ function closeModal(id) {
   document.getElementById(id).classList.add('hidden');
 }
 
-// ==================== MAP ENGINE (RELIEVE, SATÉLITE, CALLEJERO) ====================
+// ==================== MAP ENGINE ====================
 const TILE_SOURCES = {
   topo: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
   sat: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -1065,9 +1075,7 @@ function initLiveMap() {
     liveMap = L.map('live-map', { zoomControl: false, attributionControl: false }).setView([9.4685, -71.0382], 14);
     liveTileLayer = L.tileLayer(TILE_SOURCES.topo, { maxZoom: 19 }).addTo(liveMap);
     liveTileLayer.on('tileerror', () => {
-      if (liveTileLayer._url !== TILE_SOURCES.osm) {
-        liveTileLayer.setUrl(TILE_SOURCES.osm);
-      }
+      if (liveTileLayer._url !== TILE_SOURCES.osm) liveTileLayer.setUrl(TILE_SOURCES.osm);
     });
     livePolyline = L.polyline([], { color: '#f97316', weight: 5, opacity: 0.9 }).addTo(liveMap);
     const pulseIcon = L.divIcon({
@@ -1091,9 +1099,7 @@ function setMapLayer(type) {
     b.classList.toggle('bg-slate-800', !active);
     b.classList.toggle('text-slate-300', !active);
   });
-  if (liveTileLayer && TILE_SOURCES[type]) {
-    liveTileLayer.setUrl(TILE_SOURCES[type]);
-  }
+  if (liveTileLayer && TILE_SOURCES[type]) liveTileLayer.setUrl(TILE_SOURCES[type]);
 }
 
 function recenterLiveMap() {
@@ -1103,7 +1109,7 @@ function recenterLiveMap() {
   else liveMap.setView([9.4685, -71.0382], 14);
 }
 
-// ==================== LIVE RIDE & SIMULATOR ====================
+// ==================== LIVE SESSION & SIMULATOR ====================
 function toggleCockpitCompact() {
   cockpitCompact = !cockpitCompact;
   document.getElementById('secondary-metrics-grid').classList.toggle('hidden', cockpitCompact);
@@ -1117,6 +1123,7 @@ function startRide() {
     ...rideState,
     active: true,
     paused: false,
+    sport: currentSport,
     startTime: Date.now(),
     elapsedSec: 0,
     distanceKm: 0,
@@ -1133,7 +1140,9 @@ function startRide() {
   document.getElementById('btn-pause-ride').classList.remove('hidden');
   document.getElementById('btn-finish-ride').classList.remove('hidden');
   document.getElementById('gps-dot').className = 'relative w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block gps-pulse';
-  document.getElementById('gps-status-text').textContent = rideState.simMode ? 'Simulador MTB Activo' : 'Grabando GPS en vivo';
+  document.getElementById('gps-status-text').textContent = rideState.simMode
+    ? `Simulador ${currentSport === 'running' ? 'Running' : 'MTB'} Activo`
+    : `Grabando ${currentSport === 'running' ? 'Carrera' : 'Ruta'} GPS`;
 
   rideTimer = setInterval(() => {
     if (!rideState.paused) {
@@ -1158,7 +1167,7 @@ function togglePauseRide() {
   btn.innerHTML = rideState.paused
     ? '<i class="ph-fill ph-play text-lg"></i> Reanudar'
     : '<i class="ph-fill ph-pause text-lg"></i> Pausar';
-  document.getElementById('gps-status-text').textContent = rideState.paused ? 'Ruta en Pausa' : 'Grabando en vivo';
+  document.getElementById('gps-status-text').textContent = rideState.paused ? 'En Pausa' : 'Grabando en vivo';
 }
 
 function onGpsPosition(pos) {
@@ -1171,9 +1180,10 @@ function onGpsPosition(pos) {
 
 function recordPoint(lat, lon, alt, spdKmh) {
   const prev = rideState.points[rideState.points.length - 1];
+  const minSpd = currentSport === 'running' ? 1.5 : 2.0;
   if (prev) {
     const d = haversineKm(prev.lat, prev.lon, lat, lon);
-    if (userSettings.autoPause && spdKmh < 2.0 && !rideState.simMode) return;
+    if (userSettings.autoPause && spdKmh < minSpd && !rideState.simMode) return;
     rideState.distanceKm += d;
     const dAlt = alt - prev.alt;
     if (dAlt > 0) rideState.elevGain += dAlt;
@@ -1196,23 +1206,43 @@ function recordPoint(lat, lon, alt, spdKmh) {
 }
 
 function updateLiveTelemetryUI() {
+  const isRun = currentSport === 'running';
   const avgSpd = rideState.elapsedSec > 0 ? (rideState.distanceKm / (rideState.elapsedSec / 3600)) : 0;
-  const totalMass = (userSettings.weight || 80) + (userSettings.bikeWeight || 13.5);
-  const spdMs = rideState.currentSpeed / 3.6;
-  const gradeRad = Math.atan((rideState.currentGrade || 0) / 100);
-  const watts = Math.max(0, Math.round(totalMass * 9.81 * spdMs * (Math.sin(gradeRad) + 0.008) + 0.25 * Math.pow(spdMs, 3)));
-  const calories = Math.round((watts * rideState.elapsedSec) / 1000 * 0.95);
+  const weight = userSettings.weight || 80;
 
-  document.getElementById('live-speed').textContent = rideState.currentSpeed.toFixed(1);
-  document.getElementById('live-max-speed').textContent = rideState.maxSpeed.toFixed(1);
-  document.getElementById('live-avg-speed').textContent = avgSpd.toFixed(1);
+  if (isRun) {
+    // Running metrics: Pace (min/km), Cadence (ppm), Running Calories (~1.036 * kg * km)
+    const curPace = speedToPaceStr(rideState.currentSpeed);
+    const avgPace = speedToPaceStr(avgSpd);
+    const bestPace = speedToPaceStr(rideState.maxSpeed);
+    const estCadence = rideState.currentSpeed > 2 ? Math.min(195, Math.round(145 + rideState.currentSpeed * 2.2)) : 0;
+    const calories = Math.round(weight * rideState.distanceKm * 1.036);
+
+    document.getElementById('live-speed').textContent = curPace;
+    document.getElementById('primary-metric-sub').innerHTML = `Mejor ritmo: <span class="mono text-slate-200 font-bold">${bestPace}</span> /km`;
+    document.getElementById('secondary-metric-sub').innerHTML = `Ritmo medio: <span class="mono text-slate-200 font-bold">${avgPace}</span> /km`;
+    document.getElementById('third-box-val').innerHTML = `<span>${estCadence}</span>ppm • <span>${calories}</span>k`;
+    document.getElementById('live-pace-alt').textContent = `${rideState.currentSpeed.toFixed(1)} km/h`;
+  } else {
+    // Cycling metrics: Speed (km/h), Watts, Cycling Calories
+    const totalMass = weight + (userSettings.bikeWeight || 13.5);
+    const spdMs = rideState.currentSpeed / 3.6;
+    const gradeRad = Math.atan((rideState.currentGrade || 0) / 100);
+    const watts = Math.max(0, Math.round(totalMass * 9.81 * spdMs * (Math.sin(gradeRad) + 0.008) + 0.25 * Math.pow(spdMs, 3)));
+    const calories = Math.round((watts * rideState.elapsedSec) / 1000 * 0.95);
+
+    document.getElementById('live-speed').textContent = rideState.currentSpeed.toFixed(1);
+    document.getElementById('primary-metric-sub').innerHTML = `Máx: <span class="mono text-slate-200 font-bold">${rideState.maxSpeed.toFixed(1)}</span> km/h`;
+    document.getElementById('secondary-metric-sub').innerHTML = `Media: <span class="mono text-slate-200 font-bold">${avgSpd.toFixed(1)}</span> km/h`;
+    document.getElementById('third-box-val').innerHTML = `<span>${watts}</span>W • <span>${calories}</span>k`;
+    document.getElementById('live-pace-alt').textContent = `${speedToPaceStr(rideState.currentSpeed)} /km`;
+  }
+
   document.getElementById('live-duration').textContent = formatDuration(rideState.elapsedSec);
   document.getElementById('live-distance').textContent = rideState.distanceKm.toFixed(2);
   document.getElementById('live-elevation').textContent = Math.round(rideState.elevGain);
   document.getElementById('live-altitude').textContent = Math.round(rideState.currentAlt) + ' m';
   document.getElementById('live-grade').textContent = (rideState.currentGrade >= 0 ? '+' : '') + rideState.currentGrade.toFixed(1) + '%';
-  document.getElementById('live-watts').textContent = watts;
-  document.getElementById('live-calories').textContent = calories;
 }
 
 function finishRide() {
@@ -1220,20 +1250,21 @@ function finishRide() {
   clearInterval(simTimer);
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
 
+  const isRun = currentSport === 'running';
   const avgSpd = rideState.elapsedSec > 0 ? +(rideState.distanceKm / (rideState.elapsedSec / 3600)).toFixed(1) : 0;
+  const dateStr = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
   const newAct = {
     id: 'act_' + Date.now(),
-    title: `Ruta ${userSettings.bikeType} - ${new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}`,
+    sport: currentSport,
+    title: isRun ? `Running - ${dateStr}` : `Ruta ${userSettings.bikeType} - ${dateStr}`,
     date: new Date().toISOString(),
-    bike: userSettings.bikeName,
+    gear: isRun ? userSettings.shoesName : userSettings.bikeName,
     distanceKm: +rideState.distanceKm.toFixed(2),
     durationSec: rideState.elapsedSec,
     avgSpeed: avgSpd,
     maxSpeed: +rideState.maxSpeed.toFixed(1),
     elevGain: Math.round(rideState.elevGain),
-    avgHr: rideState.avgHr || null,
-    maxHr: rideState.maxHr || null,
-    calories: parseInt(document.getElementById('live-calories').textContent, 10) || 0,
+    calories: isRun ? Math.round((userSettings.weight || 80) * rideState.distanceKm * 1.036) : Math.round(rideState.distanceKm * 28),
     points: rideState.points.length ? rideState.points : [{ lat: 9.4685, lon: -71.0382, alt: 120, speed: 0, time: 0 }],
     photos: rideState.photos
   };
@@ -1248,7 +1279,7 @@ function finishRide() {
   document.getElementById('gps-dot').className = 'relative w-2.5 h-2.5 rounded-full bg-amber-400 inline-block';
   document.getElementById('gps-status-text').textContent = 'Actividad guardada';
 
-  showToast('¡Ruta guardada en el historial!');
+  showToast('¡Sesión guardada en el historial!');
   openActivityDetail(newAct.id);
 }
 
@@ -1274,89 +1305,22 @@ function setSimSpeed(mult) {
 
 function startSimulatorLoop() {
   clearInterval(simTimer);
+  const isRun = currentSport === 'running';
   simTimer = setInterval(() => {
     if (!rideState.active || rideState.paused) return;
     for (let i = 0; i < rideState.simMultiplier; i++) {
       rideState.simStep++;
-      const t = rideState.simStep * 0.015;
-      const lat = 9.4685 + Math.sin(t) * 0.025 + t * 0.004;
-      const lon = -71.0382 + Math.cos(t * 0.8) * 0.025 + t * 0.005;
-      const alt = Math.round(120 + Math.sin(t * 1.4) * 140 + t * 12);
-      const spd = 21 + Math.sin(t * 2.3) * 8;
-      const curHr = Math.round(142 + Math.sin(t * 1.7) * 24);
-      rideState.avgHr = 142;
-      rideState.maxHr = Math.max(rideState.maxHr || 0, curHr);
-      updateLiveHrDisplay();
+      const t = rideState.simStep * (isRun ? 0.008 : 0.015);
+      const lat = 9.4685 + Math.sin(t) * 0.02 + t * (isRun ? 0.002 : 0.004);
+      const lon = -71.0382 + Math.cos(t * 0.8) * 0.02 + t * (isRun ? 0.0025 : 0.005);
+      const alt = Math.round(120 + Math.sin(t * 1.4) * (isRun ? 45 : 140) + t * 8);
+      const spd = isRun ? (11.5 + Math.sin(t * 2.1) * 2.2) : (22 + Math.sin(t * 2.3) * 8);
       recordPoint(lat, lon, alt, spd);
     }
   }, 1000);
 }
 
-// ==================== CARBINOX BLAZE HR MODAL (PROMEDIO Y MÁXIMO) ====================
-function openCarbinoxHrModal(target) {
-  hrModalTarget = target;
-  if (target === 'detail' && currentDetailActivity) {
-    document.getElementById('input-avg-hr').value = currentDetailActivity.avgHr || '';
-    document.getElementById('input-max-hr').value = currentDetailActivity.maxHr || '';
-  } else {
-    document.getElementById('input-avg-hr').value = rideState.avgHr || '';
-    document.getElementById('input-max-hr').value = rideState.maxHr || '';
-  }
-  document.getElementById('carbinox-hr-modal').classList.remove('hidden');
-}
-
-function saveCarbinoxHrValues() {
-  const avgVal = parseInt(document.getElementById('input-avg-hr').value, 10);
-  const maxVal = parseInt(document.getElementById('input-max-hr').value, 10);
-  const validAvg = (!isNaN(avgVal) && avgVal >= 40 && avgVal <= 220) ? avgVal : null;
-  const validMax = (!isNaN(maxVal) && maxVal >= 40 && maxVal <= 230) ? maxVal : null;
-
-  if (!validAvg && !validMax) {
-    showToast('Ingresa al menos un valor válido (40 - 220 bpm)');
-    return;
-  }
-
-  if (hrModalTarget === 'detail' && currentDetailActivity) {
-    currentDetailActivity.avgHr = validAvg;
-    currentDetailActivity.maxHr = validMax;
-    saveActivities();
-    updateDetailHrDisplay();
-    renderActivitiesList();
-    showToast('Pulso Carbinox actualizado en la ruta');
-  } else {
-    rideState.avgHr = validAvg;
-    rideState.maxHr = validMax;
-    updateLiveHrDisplay();
-    showToast('Pulso Carbinox registrado para esta salida');
-  }
-  closeModal('carbinox-hr-modal');
-}
-
-function updateLiveHrDisplay() {
-  const avgTxt = rideState.avgHr ? rideState.avgHr : '--';
-  const maxTxt = rideState.maxHr ? rideState.maxHr : '--';
-  document.getElementById('live-hr').textContent = `${avgTxt} / ${maxTxt} bpm`;
-  document.getElementById('dev-avg-hr').textContent = rideState.avgHr ? `${rideState.avgHr} bpm` : '-- bpm';
-  document.getElementById('dev-max-hr').textContent = rideState.maxHr ? `${rideState.maxHr} bpm` : '-- bpm';
-  if (rideState.avgHr || rideState.maxHr) {
-    document.getElementById('carbinox-status').textContent = `${avgTxt}/${maxTxt} bpm`;
-  }
-}
-
-function updateDetailHrDisplay() {
-  if (!currentDetailActivity) return;
-  const a = currentDetailActivity;
-  if (a.avgHr || a.maxHr) {
-    const parts = [];
-    if (a.avgHr) parts.push(`Prom: ${a.avgHr} bpm`);
-    if (a.maxHr) parts.push(`Máx: ${a.maxHr} bpm`);
-    document.getElementById('det-hr-label').textContent = parts.join('  •  ');
-  } else {
-    document.getElementById('det-hr-label').textContent = 'No registrado';
-  }
-}
-
-// ==================== ROUTE GEOLOCATED CAMERA ====================
+// ==================== CAMERA ====================
 function triggerRouteCamera() {
   document.getElementById('route-camera-input').click();
 }
@@ -1392,7 +1356,7 @@ function handleRoutePhoto(event) {
   reader.readAsDataURL(file);
 }
 
-// ==================== FILE IMPORT (.GPX / .FIT / .TCX / .JSON) ====================
+// ==================== FILE IMPORT ====================
 function handleFileImport(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -1448,26 +1412,26 @@ function parseXmlTrack(xmlText, fileName) {
     return;
   }
   const dur = pts.length * 5;
+  const detectedSport = /run|carrera|trote|5k|10k|21k/i.test(fileName) ? 'running' : currentSport;
   activities.unshift({
     id: 'act_' + Date.now(),
+    sport: detectedSport,
     title: fileName.replace(/\.[^/.]+$/, ''),
     date: new Date().toISOString(),
-    bike: userSettings.bikeName,
+    gear: detectedSport === 'running' ? userSettings.shoesName : userSettings.bikeName,
     distanceKm: +dist.toFixed(2),
     durationSec: dur,
     avgSpeed: +(dist / (dur / 3600)).toFixed(1),
     maxSpeed: 36.0,
     elevGain: Math.round(elev),
-    avgHr: rideState.avgHr || null,
-    maxHr: rideState.maxHr || null,
-    calories: Math.round(dist * 28),
+    calories: Math.round(dist * 30),
     points: pts,
     photos: []
   });
   saveActivities();
   renderActivitiesList();
   switchTab('history');
-  showToast('Ruta agregada al historial: ' + dist.toFixed(1) + ' km');
+  showToast('Actividad importada: ' + dist.toFixed(1) + ' km');
 }
 
 function parseFitBinary(buffer, fileName) {
@@ -1486,23 +1450,22 @@ function parseFitBinary(buffer, fileName) {
     }
   }
   if (pts.length < 2) {
-    showToast('Archivo .FIT sin traza GPS (exporta como GPX desde CYCPLUS Fit)');
+    showToast('Archivo .FIT sin traza GPS (exporta como GPX)');
     return;
   }
   let dist = 0;
   for (let i = 1; i < pts.length; i++) dist += haversineKm(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon);
   activities.unshift({
     id: 'act_' + Date.now(),
+    sport: currentSport,
     title: fileName.replace(/\.fit$/i, ''),
     date: new Date().toISOString(),
-    bike: userSettings.bikeName,
+    gear: currentSport === 'running' ? userSettings.shoesName : userSettings.bikeName,
     distanceKm: +dist.toFixed(2),
     durationSec: pts.length * 5,
     avgSpeed: 23.0,
     maxSpeed: 38.0,
     elevGain: 240,
-    avgHr: rideState.avgHr || null,
-    maxHr: rideState.maxHr || null,
     calories: Math.round(dist * 28),
     points: pts,
     photos: []
@@ -1510,14 +1473,14 @@ function parseFitBinary(buffer, fileName) {
   saveActivities();
   renderActivitiesList();
   switchTab('history');
-  showToast('Ruta .FIT agregada al historial (' + dist.toFixed(1) + ' km)');
+  showToast('Archivo .FIT agregado al historial (' + dist.toFixed(1) + ' km)');
 }
 
 // ==================== TRAINING PLANS ====================
-function selectTrainingLevel(lvl) {
-  currentTrainingLevel = lvl;
-  document.querySelectorAll('.train-lvl-btn').forEach(b => {
-    const active = b.dataset.lvl === lvl;
+function selectTrainingSport(sp) {
+  currentTrainingSport = sp;
+  document.querySelectorAll('.train-sport-btn').forEach(b => {
+    const active = b.dataset.tsport === sp;
     b.classList.toggle('bg-orange-500', active);
     b.classList.toggle('text-slate-950', active);
     b.classList.toggle('text-slate-400', !active);
@@ -1525,9 +1488,21 @@ function selectTrainingLevel(lvl) {
   renderTrainingList();
 }
 
+function selectTrainingLevel(lvl) {
+  currentTrainingLevel = lvl;
+  document.querySelectorAll('.train-lvl-btn').forEach(b => {
+    const active = b.dataset.lvl === lvl;
+    b.classList.toggle('bg-slate-800', active);
+    b.classList.toggle('text-white', active);
+    b.classList.toggle('text-slate-400', !active);
+  });
+  renderTrainingList();
+}
+
 function renderTrainingList() {
-  const list = TRAINING_PLANS[currentTrainingLevel] || [];
-  const totalAll = Object.values(TRAINING_PLANS).flat().length;
+  const sportPlans = TRAINING_PLANS[currentTrainingSport] || TRAINING_PLANS.cycling;
+  const list = sportPlans[currentTrainingLevel] || [];
+  const totalAll = Object.values(TRAINING_PLANS.cycling).flat().length + Object.values(TRAINING_PLANS.running).flat().length;
   const doneCount = Object.keys(completedWorkouts).length;
   document.getElementById('training-progress-pill').textContent = Math.round((doneCount / totalAll) * 100) + '% Completado';
 
@@ -1553,8 +1528,8 @@ function renderTrainingList() {
             </div>
           `).join('')}
         </div>
-        <button onclick="launchGuidedWorkout('${currentTrainingLevel}', '${s.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
-          <i class="ph-fill ph-play"></i> Iniciar en Ciclocomputador
+        <button onclick="launchGuidedWorkout('${currentTrainingSport}', '${currentTrainingLevel}', '${s.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
+          <i class="ph-fill ph-play"></i> Iniciar en Pantalla En Vivo
         </button>
       </div>
     `;
@@ -1568,9 +1543,10 @@ function toggleWorkoutDone(id) {
   renderTrainingList();
 }
 
-function launchGuidedWorkout(lvl, id) {
-  const session = (TRAINING_PLANS[lvl] || []).find(x => x.id === id);
+function launchGuidedWorkout(sport, lvl, id) {
+  const session = (TRAINING_PLANS[sport]?.[lvl] || []).find(x => x.id === id);
   if (!session) return;
+  if (!rideState.active) setSportMode(sport);
   activeWorkout = {
     session,
     blockIdx: 0,
@@ -1705,11 +1681,26 @@ function updateAudioLabels() {
 }
 
 // ==================== HISTORY, DETAIL & RELIVE FLYOVER ====================
+function setHistorySportFilter(f) {
+  historySportFilter = f;
+  document.querySelectorAll('.hist-filter-btn').forEach(b => {
+    const active = b.dataset.hfilter === f;
+    b.classList.toggle('bg-orange-500', active);
+    b.classList.toggle('text-slate-950', active);
+    b.classList.toggle('bg-slate-800', !active);
+    b.classList.toggle('text-slate-300', !active);
+  });
+  renderActivitiesList();
+}
+
 function renderActivitiesList() {
   const q = (document.getElementById('history-search')?.value || '').toLowerCase().trim();
-  const filtered = activities.filter(a =>
-    !q || a.title.toLowerCase().includes(q) || (a.bike || '').toLowerCase().includes(q) || new Date(a.date).toLocaleDateString('es-ES').includes(q)
-  );
+  const filtered = activities.filter(a => {
+    const sp = a.sport || 'cycling';
+    const matchSport = historySportFilter === 'all' || sp === historySportFilter;
+    const matchText = !q || a.title.toLowerCase().includes(q) || (a.gear || a.bike || '').toLowerCase().includes(q) || new Date(a.date).toLocaleDateString('es-ES').includes(q);
+    return matchSport && matchText;
+  });
 
   const totKm = activities.reduce((s, a) => s + (a.distanceKm || 0), 0);
   const totElev = activities.reduce((s, a) => s + (a.elevGain || 0), 0);
@@ -1719,19 +1710,22 @@ function renderActivitiesList() {
 
   const el = document.getElementById('activities-list');
   if (!filtered.length) {
-    el.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center text-xs text-slate-400">No se encontraron rutas en el historial.</div>';
+    el.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center text-xs text-slate-400">No se encontraron sesiones en el historial.</div>';
     return;
   }
   el.innerHTML = filtered.map(a => {
-    const hrTag = (a.avgHr || a.maxHr)
-      ? ` • ❤️ ${a.avgHr || '--'}/${a.maxHr || '--'} bpm`
-      : '';
+    const isRun = a.sport === 'running';
+    const badge = isRun
+      ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">RUN</span>'
+      : '<span class="px-2 py-0.5 rounded bg-orange-500/15 text-orange-400 text-[10px] font-bold">MTB</span>';
+    const mainMetric = isRun ? `${speedToPaceStr(a.avgSpeed)} /km` : `${a.avgSpeed} km/h`;
+    const mainLabel = isRun ? 'RITMO' : 'MEDIA';
     return `
       <div onclick="openActivityDetail('${a.id}')" class="bg-slate-900 hover:bg-slate-800/90 border border-slate-800 rounded-3xl p-4 cursor-pointer transition space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <h3 class="text-sm font-extrabold text-white truncate">${a.title}</h3>
-            <p class="text-[11px] text-slate-400 truncate">${new Date(a.date).toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} • ${a.bike}${hrTag}</p>
+            <div class="flex items-center gap-1.5">${badge}<h3 class="text-sm font-extrabold text-white truncate">${a.title}</h3></div>
+            <p class="text-[11px] text-slate-400 truncate mt-0.5">${new Date(a.date).toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} • ${a.gear || a.bike || ''}</p>
           </div>
           <span class="px-2.5 py-1 rounded-xl bg-orange-500/15 text-orange-400 text-xs font-extrabold flex items-center gap-1 shrink-0">
             <i class="ph-fill ph-play-circle"></i> Flyover
@@ -1740,7 +1734,7 @@ function renderActivitiesList() {
         <div class="grid grid-cols-4 gap-2 bg-slate-950 rounded-2xl p-2.5 text-center">
           <div><span class="text-[9px] text-slate-400 block uppercase">Dist</span><span class="mono text-xs font-extrabold text-white">${a.distanceKm} km</span></div>
           <div><span class="text-[9px] text-slate-400 block uppercase">Tiempo</span><span class="mono text-xs font-extrabold text-emerald-400">${formatDuration(a.durationSec).slice(0,5)}</span></div>
-          <div><span class="text-[9px] text-slate-400 block uppercase">Media</span><span class="mono text-xs font-extrabold text-amber-400">${a.avgSpeed} km/h</span></div>
+          <div><span class="text-[9px] text-slate-400 block uppercase">${mainLabel}</span><span class="mono text-xs font-extrabold text-amber-400">${mainMetric}</span></div>
           <div><span class="text-[9px] text-slate-400 block uppercase">Desnivel</span><span class="mono text-xs font-extrabold text-sky-400">+${a.elevGain}m</span></div>
         </div>
       </div>
@@ -1752,13 +1746,13 @@ function openActivityDetail(id) {
   const act = activities.find(x => x.id === id);
   if (!act) return;
   currentDetailActivity = act;
+  const isRun = act.sport === 'running';
   document.getElementById('det-title').textContent = act.title;
-  document.getElementById('det-meta').textContent = `${new Date(act.date).toLocaleDateString('es-ES')} • ${act.bike}`;
-  updateDetailHrDisplay();
+  document.getElementById('det-meta').textContent = `${new Date(act.date).toLocaleDateString('es-ES')} • ${act.gear || act.bike || ''}`;
   document.getElementById('det-metrics-grid').innerHTML = `
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 text-center"><span class="text-[10px] text-slate-400 block">Distancia</span><span class="mono text-sm font-black text-white">${act.distanceKm} km</span></div>
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 text-center"><span class="text-[10px] text-slate-400 block">Tiempo</span><span class="mono text-sm font-black text-emerald-400">${formatDuration(act.durationSec)}</span></div>
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 text-center"><span class="text-[10px] text-slate-400 block">Media</span><span class="mono text-sm font-black text-amber-400">${act.avgSpeed} km/h</span></div>
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 text-center"><span class="text-[10px] text-slate-400 block">${isRun ? 'Ritmo Medio' : 'Media'}</span><span class="mono text-sm font-black text-amber-400">${isRun ? speedToPaceStr(act.avgSpeed) + '/km' : act.avgSpeed + ' km/h'}</span></div>
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 text-center"><span class="text-[10px] text-slate-400 block">Desnivel</span><span class="mono text-sm font-black text-sky-400">+${act.elevGain} m</span></div>
   `;
 
@@ -1778,10 +1772,11 @@ function openActivityDetail(id) {
   const kmCount = Math.max(1, Math.floor(act.distanceKm));
   let splitsHtml = '';
   for (let k = 1; k <= Math.min(kmCount, 15); k++) {
-    const spd = (act.avgSpeed + Math.sin(k * 1.3) * 2.5).toFixed(1);
+    const spd = +(act.avgSpeed + Math.sin(k * 1.3) * (isRun ? 0.8 : 2.5)).toFixed(1);
+    const valTxt = isRun ? `${speedToPaceStr(spd)} min/km` : `${spd} km/h`;
     splitsHtml += `<div class="flex items-center justify-between bg-slate-950 px-3 py-1.5 rounded-lg">
       <span class="font-bold text-slate-300">Km ${k}</span>
-      <span class="mono text-amber-400 font-bold">${spd} km/h</span>
+      <span class="mono text-amber-400 font-bold">${valTxt}</span>
     </div>`;
   }
   document.getElementById('det-splits-list').innerHTML = splitsHtml;
@@ -1796,7 +1791,7 @@ function deleteCurrentActivity() {
   saveActivities();
   closeDetailModal();
   renderActivitiesList();
-  showToast('Ruta eliminada del historial');
+  showToast('Actividad eliminada del historial');
 }
 
 function closeDetailModal() {
@@ -1812,7 +1807,7 @@ function renderDetailMap(act) {
   detailMap = L.map('detail-map', { zoomControl: false, attributionControl: false });
   L.tileLayer(TILE_SOURCES.sat, { maxZoom: 18 }).addTo(detailMap);
   const latlngs = pts.map(p => [p.lat, p.lon]);
-  const poly = L.polyline(latlngs, { color: '#f97316', weight: 5 }).addTo(detailMap);
+  const poly = L.polyline(latlngs, { color: act.sport === 'running' ? '#10b981' : '#f97316', weight: 5 }).addTo(detailMap);
   detailMap.fitBounds(poly.getBounds(), { padding: [25, 25] });
 
   if (act.photos) {
@@ -1857,22 +1852,20 @@ function stopReliveFlyover() {
 
 function downloadRelivePostcard() {
   if (!currentDetailActivity) return;
+  const isRun = currentDetailActivity.sport === 'running';
   const c = document.createElement('canvas');
   c.width = 800; c.height = 450;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, 800, 450);
-  ctx.fillStyle = '#f97316'; ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('VELOTRACK PRO • FLYOVER POSTAL', 40, 60);
+  ctx.fillStyle = isRun ? '#10b981' : '#f97316'; ctx.font = 'bold 28px sans-serif';
+  ctx.fillText(`VELOTRACK PRO • ${isRun ? 'RUNNING' : 'CICLISMO'}`, 40, 60);
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 36px sans-serif';
   ctx.fillText(currentDetailActivity.title, 40, 120);
   ctx.fillStyle = '#94a3b8'; ctx.font = '20px sans-serif';
-  ctx.fillText(`Ciclista: ${userSettings.name} | Bici: ${currentDetailActivity.bike}`, 40, 165);
-  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 42px monospace';
-  ctx.fillText(`${currentDetailActivity.distanceKm} km   +${currentDetailActivity.elevGain} m   ${currentDetailActivity.avgSpeed} km/h`, 40, 260);
-  if (currentDetailActivity.avgHr || currentDetailActivity.maxHr) {
-    ctx.fillStyle = '#fb7185'; ctx.font = 'bold 24px monospace';
-    ctx.fillText(`Carbinox Blaze: Prom ${currentDetailActivity.avgHr || '--'} bpm | Máx ${currentDetailActivity.maxHr || '--'} bpm`, 40, 320);
-  }
+  ctx.fillText(`Atleta: ${userSettings.name} | Equipo: ${currentDetailActivity.gear || ''}`, 40, 165);
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 40px monospace';
+  const paceOrSpd = isRun ? `${speedToPaceStr(currentDetailActivity.avgSpeed)}/km` : `${currentDetailActivity.avgSpeed} km/h`;
+  ctx.fillText(`${currentDetailActivity.distanceKm} km   +${currentDetailActivity.elevGain} m   ${paceOrSpd}`, 40, 260);
   const link = document.createElement('a');
   link.download = 'velotrack-postal.png';
   link.href = c.toDataURL('image/png');
@@ -1901,9 +1894,13 @@ function downloadTextFile(content, filename, mime) {
 // ==================== STATISTICS & DEVELOPMENT ====================
 function renderStatsView() {
   const period = document.getElementById('stats-period-select')?.value || 'all';
+  const sportFilter = document.getElementById('stats-sport-select')?.value || 'all';
   const now = Date.now();
   const filtered = activities.filter(a => {
     const t = new Date(a.date).getTime();
+    const sp = a.sport || 'cycling';
+    const matchSport = sportFilter === 'all' || sp === sportFilter;
+    if (!matchSport) return false;
     if (period === 'week') return (now - t) <= 7 * 86400000;
     if (period === 'month') return (now - t) <= 30 * 86400000;
     return true;
@@ -1919,14 +1916,16 @@ function renderStatsView() {
   document.getElementById('stat-total-elev').textContent = totElev + ' m';
   document.getElementById('stat-total-time').textContent = `${Math.floor(totSec / 3600)}h ${Math.floor((totSec % 3600) / 60)}m`;
   document.getElementById('stat-fitness-index').textContent = fitnessIdx + ' pts';
-  document.getElementById('stat-avg-pace').textContent = `Media: ${avgSpd.toFixed(1)} km/h`;
+  document.getElementById('stat-avg-pace').textContent = sportFilter === 'running'
+    ? `Ritmo: ${speedToPaceStr(avgSpd)} /km`
+    : `Media: ${avgSpd.toFixed(1)} km/h`;
   document.getElementById('stat-max-hr-label').textContent = userSettings.maxHr;
 
   const mhr = userSettings.maxHr || 175;
   const zones = [
     { z: 'Z1 Recuperación', range: `< ${Math.round(mhr * 0.6)} bpm`, pct: 18, color: 'bg-slate-400' },
     { z: 'Z2 Base Aeróbica', range: `${Math.round(mhr * 0.6)}-${Math.round(mhr * 0.7)} bpm`, pct: 38, color: 'bg-sky-400' },
-    { z: 'Z3 Tempo MTB', range: `${Math.round(mhr * 0.7)}-${Math.round(mhr * 0.8)} bpm`, pct: 26, color: 'bg-emerald-400' },
+    { z: 'Z3 Ritmo Tempo', range: `${Math.round(mhr * 0.7)}-${Math.round(mhr * 0.8)} bpm`, pct: 26, color: 'bg-emerald-400' },
     { z: 'Z4 Umbral Anaeróbico', range: `${Math.round(mhr * 0.8)}-${Math.round(mhr * 0.9)} bpm`, pct: 13, color: 'bg-amber-400' },
     { z: 'Z5 Máximo Esfuerzo', range: `> ${Math.round(mhr * 0.9)} bpm`, pct: 5, color: 'bg-rose-500' }
   ];
@@ -1937,15 +1936,18 @@ function renderStatsView() {
     </div>
   `).join('');
 
-  const maxDistAct = [...activities].sort((a, b) => b.distanceKm - a.distanceKm)[0];
-  const maxSpdAct = [...activities].sort((a, b) => b.maxSpeed - a.maxSpeed)[0];
+  const cycActs = activities.filter(a => (a.sport || 'cycling') === 'cycling');
+  const runActs = activities.filter(a => a.sport === 'running');
+  const maxCyc = [...cycActs].sort((a, b) => b.distanceKm - a.distanceKm)[0];
+  const maxRun = [...runActs].sort((a, b) => b.distanceKm - a.distanceKm)[0];
+  const fastRun = [...runActs].filter(a => a.avgSpeed > 0).sort((a, b) => b.avgSpeed - a.avgSpeed)[0];
   const maxElevAct = [...activities].sort((a, b) => b.elevGain - a.elevGain)[0];
-  const maxHrAct = [...activities].filter(a => a.maxHr).sort((a, b) => b.maxHr - a.maxHr)[0];
+
   document.getElementById('pr-list').innerHTML = [
-    { label: 'Mayor Distancia', val: maxDistAct ? maxDistAct.distanceKm + ' km' : '--', sub: maxDistAct?.title || '' },
-    { label: 'Velocidad Punta', val: maxSpdAct ? maxSpdAct.maxSpeed + ' km/h' : '--', sub: maxSpdAct?.title || '' },
-    { label: 'Mayor Ascenso', val: maxElevAct ? '+' + maxElevAct.elevGain + ' m' : '--', sub: maxElevAct?.title || '' },
-    { label: 'Pulso Máx Carbinox', val: maxHrAct ? maxHrAct.maxHr + ' bpm' : '--', sub: maxHrAct?.title || '' }
+    { label: 'Mayor Distancia Bici', val: maxCyc ? maxCyc.distanceKm + ' km' : '--', sub: maxCyc?.title || '' },
+    { label: 'Mayor Distancia Running', val: maxRun ? maxRun.distanceKm + ' km' : '--', sub: maxRun?.title || '' },
+    { label: 'Mejor Ritmo Running', val: fastRun ? speedToPaceStr(fastRun.avgSpeed) + ' /km' : '--', sub: fastRun?.title || '' },
+    { label: 'Mayor Ascenso Acum.', val: maxElevAct ? '+' + maxElevAct.elevGain + ' m' : '--', sub: maxElevAct?.title || '' }
   ].map(r => `
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
       <div class="text-[10px] text-slate-400 uppercase font-bold">${r.label}</div>
@@ -1968,7 +1970,7 @@ function renderStatsView() {
     const h = Math.max(12, ((r.distanceKm / maxVal) * 115));
     const x = 20 + idx * (barW + 8);
     const y = 135 - h;
-    ctx.fillStyle = '#f97316';
+    ctx.fillStyle = r.sport === 'running' ? '#10b981' : '#f97316';
     ctx.beginPath();
     ctx.roundRect(x, y, barW, h, 6);
     ctx.fill();
@@ -1990,7 +1992,7 @@ function getInviteUrl() {
 }
 
 function shareViaWhatsApp() {
-  const msg = `¡Únete a mi pelotón en VeloTrack Pro! Mi código de ciclista es ${userSettings.inviteCode}. Abre este enlace para conectar: ${getInviteUrl()}`;
+  const msg = `¡Únete a mi grupo de Ciclismo y Running en VeloTrack Pro! Mi código es ${userSettings.inviteCode}. Abre este enlace para conectar: ${getInviteUrl()}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
@@ -2005,18 +2007,18 @@ function addFriendManual() {
   if (!val) return;
   friendsList.unshift({
     id: 'f_' + Date.now(),
-    name: val.startsWith('VT-') ? 'Ciclista ' + val : val,
+    name: val.startsWith('VT-') ? 'Atleta ' + val : val,
     code: val.startsWith('VT-') ? val : 'VT-' + Math.floor(1000 + Math.random() * 9000),
-    weeklyKm: +(20 + Math.random() * 45).toFixed(1),
-    weeklyElev: Math.floor(250 + Math.random() * 500),
-    lastRide: 'Entrenamiento MTB reciente',
+    weeklyKm: +(15 + Math.random() * 45).toFixed(1),
+    weeklyElev: Math.floor(180 + Math.random() * 500),
+    lastRide: 'Entrenamiento reciente',
     kudos: 1,
     liked: false
   });
   inp.value = '';
   saveFriends();
   renderFriendsView();
-  showToast('Amigo agregado al pelotón');
+  showToast('Amigo agregado al grupo');
 }
 
 function saveFriends() {
