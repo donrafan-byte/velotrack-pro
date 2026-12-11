@@ -64,7 +64,7 @@
         <h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-none text-white flex items-center gap-1.5">
           VELOTRACK <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">PRO</span>
         </h1>
-        <p id="header-rider-tag" class="text-[11px] text-slate-400 truncate mt-0.5">Ciclista • MTB 29"</p>
+        <p id="header-rider-tag" class="text-[11px] text-slate-400 truncate mt-0.5">Atleta • MTB 29"</p>
       </div>
     </div>
 
@@ -92,6 +92,18 @@
 
     <!-- ==================== TAB 1: EN VIVO ==================== -->
     <section id="view-live" class="space-y-3">
+
+      <!-- Recovery Banner if previous session crashed -->
+      <div id="recovery-banner" class="hidden bg-amber-950/90 border border-amber-500/50 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="text-xs">
+          <strong class="text-amber-300 block">¡Sesión interrumpida detectada!</strong>
+          <span id="recovery-info" class="text-slate-300">Se recuperó una ruta sin finalizar.</span>
+        </div>
+        <div class="flex gap-1.5 shrink-0">
+          <button onclick="recoverCrashedSession()" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Guardar</button>
+          <button onclick="discardCrashedSession()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Descartar</button>
+        </div>
+      </div>
 
       <!-- Sport Mode Switcher: Ciclismo vs Running -->
       <div class="grid grid-cols-2 gap-2 bg-slate-900 border border-slate-800 p-1.5 rounded-2xl">
@@ -199,7 +211,7 @@
           </div>
         </div>
 
-        <!-- Grade & Cadence/Speed Strip -->
+        <!-- Grade & Pace Strip -->
         <div class="grid grid-cols-2 gap-2 bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-center">
           <div class="py-0.5">
             <span id="strip-left-label" class="text-[10px] text-slate-400 block">Ritmo Equivalente</span>
@@ -270,7 +282,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: CICLOS DE ENTRENAMIENTO (CICLISMO & RUNNING) ==================== -->
+    <!-- ==================== TAB 2: CICLOS DE ENTRENAMIENTO ==================== -->
     <section id="view-training" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -281,7 +293,6 @@
           <span id="training-progress-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">0% Completado</span>
         </div>
 
-        <!-- Sport Filter in Training -->
         <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
           <button onclick="selectTrainingSport('cycling')" class="train-sport-btn py-2 rounded-xl text-xs font-extrabold bg-orange-500 text-slate-950 flex items-center justify-center gap-1" data-tsport="cycling">
             <i class="ph-bold ph-bicycle"></i> Ciclismo MTB
@@ -291,7 +302,6 @@
           </button>
         </div>
 
-        <!-- Level Selector -->
         <div class="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
           <button onclick="selectTrainingLevel('basico')" class="train-lvl-btn py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-white transition" data-lvl="basico">Básico</button>
           <button onclick="selectTrainingLevel('intermedio')" class="train-lvl-btn py-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition" data-lvl="intermedio">Intermedio</button>
@@ -308,7 +318,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold text-white">Historial de Actividades</h2>
-            <p class="text-xs text-slate-400">Rutas de ciclismo y sesiones de running</p>
+            <p class="text-xs text-slate-400">Almacenamiento ampliado IndexedDB activo</p>
           </div>
           <div class="flex items-center gap-1.5">
             <label class="cursor-pointer px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-black flex items-center gap-1 shadow">
@@ -321,7 +331,6 @@
           </div>
         </div>
 
-        <!-- Totals Strip in History -->
         <div class="grid grid-cols-3 gap-2 bg-slate-950 border border-slate-800/90 rounded-2xl p-2.5 text-center">
           <div>
             <span class="text-[10px] text-slate-400 uppercase block">Sesiones</span>
@@ -337,7 +346,6 @@
           </div>
         </div>
 
-        <!-- Sport Filter Chips + Search -->
         <div class="flex gap-1.5">
           <button onclick="setHistorySportFilter('all')" class="hist-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-slate-950" data-hfilter="all">Todas</button>
           <button onclick="setHistorySportFilter('cycling')" class="hist-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300" data-hfilter="cycling">Ciclismo</button>
@@ -452,7 +460,7 @@
 
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR (5 TABS LIMPIOS SIN CARBINOX) -->
+  <!-- BOTTOM NAVIGATION BAR -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#090d16]/95 backdrop-blur-lg border-t border-slate-800/90 pb-safe">
     <div class="max-w-3xl mx-auto grid grid-cols-5 py-1.5 px-1">
       <button onclick="switchTab('live')" class="nav-btn flex flex-col items-center justify-center py-1 text-orange-400" data-tab="live">
@@ -478,7 +486,7 @@
     </div>
   </nav>
 
-  <!-- ==================== MODAL: CONFIGURACIÓN PERFIL, BICICLETA Y CALZADO RUNNING ==================== -->
+  <!-- ==================== MODAL: CONFIGURACIÓN ==================== -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -606,7 +614,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: COMPARTIR APP / INVITAR AMIGOS ==================== -->
+  <!-- ==================== MODAL: COMPARTIR APP ==================== -->
   <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -689,12 +697,62 @@
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-600 text-white px-4 py-2 rounded-full text-xs font-bold shadow-2xl"></div>
 
 <script>
-// ==================== STATE & STORAGE ====================
-const STORAGE_KEYS = {
-  ACTIVITIES: 'velotrack_activities_v5',
-  SETTINGS: 'velotrack_settings_v5',
-  TRAINING: 'velotrack_training_v5',
-  FRIENDS: 'velotrack_friends_v5'
+// ==================== INDEXEDDB STORAGE ENGINE (LARGE CAPACITY, CRASH-PROOF) ====================
+const DB_NAME = 'VeloTrackProDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'kv_store';
+
+function openVeloDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbGet(key) {
+  try {
+    const db = await openVeloDB();
+    return new Promise(resolve => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+  } catch (e) { return null; }
+}
+
+async function dbSet(key, value) {
+  try {
+    const db = await openVeloDB();
+    return new Promise(resolve => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(value, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch (e) { return false; }
+}
+
+async function dbDel(key) {
+  try {
+    const db = await openVeloDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(key);
+  } catch (e) {}
+}
+
+// ==================== STATE ====================
+const KEYS = {
+  ACTIVITIES: 'vt_activities',
+  SETTINGS: 'vt_settings',
+  TRAINING: 'vt_training',
+  FRIENDS: 'vt_friends',
+  AUTOSAVE: 'vt_active_backup'
 };
 
 let userSettings = {
@@ -714,7 +772,7 @@ let userSettings = {
   inviteCode: 'VT-2301'
 };
 
-let currentSport = 'cycling'; // 'cycling' | 'running'
+let currentSport = 'cycling';
 let historySportFilter = 'all';
 let activities = [];
 let completedWorkouts = {};
@@ -742,9 +800,11 @@ let rideState = {
   simStep: 0
 };
 
+let crashedSessionData = null;
 let watchId = null;
 let rideTimer = null;
 let simTimer = null;
+let autosaveCounter = 0;
 let liveMap = null;
 let liveTileLayer = null;
 let livePolyline = null;
@@ -830,8 +890,8 @@ let htmlAudioEl = new Audio();
 htmlAudioEl.addEventListener('ended', () => nextTrack());
 
 // ==================== INITIALIZATION ====================
-document.addEventListener('DOMContentLoaded', () => {
-  loadSavedData();
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadSavedData();
   applySportModeUI();
   applySettingsToUI();
   initLiveMap();
@@ -840,38 +900,82 @@ document.addEventListener('DOMContentLoaded', () => {
   renderStatsView();
   renderFriendsView();
   renderPlaylist();
-
-  const params = new URLSearchParams(window.location.search);
-  const inv = params.get('invite');
-  if (inv && inv !== userSettings.inviteCode && !friendsList.some(f => f.code === inv)) {
-    friendsList.unshift({
-      id: 'f_' + Date.now(),
-      name: 'Atleta Invitado (' + inv + ')',
-      code: inv,
-      weeklyKm: 35.0,
-      weeklyElev: 410,
-      lastRide: 'Conectado vía enlace',
-      kudos: 1,
-      liked: false
-    });
-    saveFriends();
-    renderFriendsView();
-    showToast('¡Amigo vinculado: ' + inv + '!');
-  }
+  checkCrashRecovery();
 });
 
-function loadSavedData() {
-  try {
-    const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-    if (s) userSettings = { ...userSettings, ...JSON.parse(s) };
-    const a = localStorage.getItem(STORAGE_KEYS.ACTIVITIES);
-    if (a) activities = JSON.parse(a);
-    else seedSampleActivities();
-    const t = localStorage.getItem(STORAGE_KEYS.TRAINING);
-    if (t) completedWorkouts = JSON.parse(t);
-    const f = localStorage.getItem(STORAGE_KEYS.FRIENDS);
-    if (f) friendsList = JSON.parse(f);
-  } catch (e) {}
+async function loadSavedData() {
+  // Migrate any legacy localStorage data into IndexedDB seamlessly
+  const dbSettings = await dbGet(KEYS.SETTINGS);
+  if (dbSettings) userSettings = { ...userSettings, ...dbSettings };
+  else {
+    const legS = localStorage.getItem('velotrack_settings_v5') || localStorage.getItem('velotrack_settings_v4');
+    if (legS) { userSettings = { ...userSettings, ...JSON.parse(legS) }; await dbSet(KEYS.SETTINGS, userSettings); }
+  }
+
+  const dbActs = await dbGet(KEYS.ACTIVITIES);
+  if (dbActs && Array.isArray(dbActs)) {
+    activities = dbActs;
+  } else {
+    const legA = localStorage.getItem('velotrack_activities_v5') || localStorage.getItem('velotrack_activities_v4');
+    if (legA) {
+      activities = JSON.parse(legA);
+      await dbSet(KEYS.ACTIVITIES, activities);
+    } else {
+      seedSampleActivities();
+    }
+  }
+
+  const dbTrain = await dbGet(KEYS.TRAINING);
+  if (dbTrain) completedWorkouts = dbTrain;
+
+  const dbFriends = await dbGet(KEYS.FRIENDS);
+  if (dbFriends) friendsList = dbFriends;
+}
+
+async function checkCrashRecovery() {
+  const backup = await dbGet(KEYS.AUTOSAVE);
+  if (backup && backup.distanceKm > 0.05) {
+    crashedSessionData = backup;
+    document.getElementById('recovery-info').textContent =
+      `${backup.sport === 'running' ? 'Running' : 'Ciclismo'}: ${backup.distanceKm.toFixed(2)} km • ${formatDuration(backup.elapsedSec)}`;
+    document.getElementById('recovery-banner').classList.remove('hidden');
+  }
+}
+
+async function recoverCrashedSession() {
+  if (!crashedSessionData) return;
+  const b = crashedSessionData;
+  const isRun = b.sport === 'running';
+  const dateStr = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+  const recovered = {
+    id: 'act_' + Date.now(),
+    sport: b.sport || 'cycling',
+    title: `${isRun ? 'Running' : 'Ruta MTB'} Recuperada - ${dateStr}`,
+    date: new Date().toISOString(),
+    gear: isRun ? userSettings.shoesName : userSettings.bikeName,
+    distanceKm: +b.distanceKm.toFixed(2),
+    durationSec: b.elapsedSec,
+    avgSpeed: b.elapsedSec > 0 ? +(b.distanceKm / (b.elapsedSec / 3600)).toFixed(1) : 0,
+    maxSpeed: +b.maxSpeed.toFixed(1),
+    elevGain: Math.round(b.elevGain),
+    calories: Math.round(b.distanceKm * 30),
+    points: b.points || [],
+    photos: b.photos || []
+  };
+  activities.unshift(recovered);
+  await saveActivities();
+  await dbDel(KEYS.AUTOSAVE);
+  crashedSessionData = null;
+  document.getElementById('recovery-banner').classList.add('hidden');
+  renderActivitiesList();
+  switchTab('history');
+  showToast('¡Ruta recuperada y guardada en tu historial!');
+}
+
+async function discardCrashedSession() {
+  await dbDel(KEYS.AUTOSAVE);
+  crashedSessionData = null;
+  document.getElementById('recovery-banner').classList.add('hidden');
 }
 
 function seedSampleActivities() {
@@ -925,15 +1029,11 @@ function seedSampleActivities() {
   saveActivities();
 }
 
-function saveActivities() {
-  try {
-    localStorage.setItem(STORAGE_KEYS.ACTIVITIES, JSON.stringify(activities));
-  } catch (e) {
-    showToast('Memoria llena: elimina sesiones antiguas si agregas muchas fotos');
-  }
+async function saveActivities() {
+  await dbSet(KEYS.ACTIVITIES, activities);
 }
 
-// ==================== SPORT MODE (CYCLING vs RUNNING) ====================
+// ==================== SPORT MODE ====================
 function setSportMode(sport) {
   if (rideState.active) {
     showToast('Finaliza la sesión actual antes de cambiar de deporte');
@@ -989,7 +1089,7 @@ function speedToPaceStr(kmh) {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-// ==================== NAVIGATION & TABS ====================
+// ==================== NAVIGATION ====================
 function switchTab(tab) {
   const tabs = ['live', 'training', 'history', 'stats', 'friends'];
   tabs.forEach(t => {
@@ -1029,7 +1129,7 @@ function autoCalcMaxHR() {
   if (age >= 12 && age <= 95) document.getElementById('cfg-maxhr').value = 220 - age;
 }
 
-function saveUserSettings() {
+async function saveUserSettings() {
   userSettings.name = document.getElementById('cfg-name').value.trim() || 'Atleta MTB & Run';
   userSettings.age = parseInt(document.getElementById('cfg-age').value, 10) || 45;
   userSettings.weight = parseFloat(document.getElementById('cfg-weight').value) || 80;
@@ -1044,7 +1144,7 @@ function saveUserSettings() {
   userSettings.autoPause = document.getElementById('cfg-autopause').checked;
   userSettings.soundCues = document.getElementById('cfg-sound-cues').checked;
 
-  localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(userSettings));
+  await dbSet(KEYS.SETTINGS, userSettings);
   applySettingsToUI();
   closeModal('settings-modal');
   showToast('Configuración guardada');
@@ -1109,7 +1209,7 @@ function recenterLiveMap() {
   else liveMap.setView([9.4685, -71.0382], 14);
 }
 
-// ==================== LIVE SESSION & SIMULATOR ====================
+// ==================== LIVE SESSION, AUTOSAVE & CRASH-SAFE FINISH ====================
 function toggleCockpitCompact() {
   cockpitCompact = !cockpitCompact;
   document.getElementById('secondary-metrics-grid').classList.toggle('hidden', cockpitCompact);
@@ -1134,6 +1234,7 @@ function startRide() {
     photos: [],
     simStep: 0
   };
+  autosaveCounter = 0;
   if (livePolyline) livePolyline.setLatLngs([]);
   document.getElementById('live-photo-count').textContent = '0';
   document.getElementById('btn-start-ride').classList.add('hidden');
@@ -1141,12 +1242,25 @@ function startRide() {
   document.getElementById('btn-finish-ride').classList.remove('hidden');
   document.getElementById('gps-dot').className = 'relative w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block gps-pulse';
   document.getElementById('gps-status-text').textContent = rideState.simMode
-    ? `Simulador ${currentSport === 'running' ? 'Running' : 'MTB'} Activo`
-    : `Grabando ${currentSport === 'running' ? 'Carrera' : 'Ruta'} GPS`;
+    ? 'Simulador Activo • Autoguardado ON'
+    : 'Grabando GPS • Autoguardado ON';
 
   rideTimer = setInterval(() => {
     if (!rideState.paused) {
       rideState.elapsedSec++;
+      autosaveCounter++;
+      if (autosaveCounter >= 15) {
+        autosaveCounter = 0;
+        dbSet(KEYS.AUTOSAVE, {
+          sport: rideState.sport,
+          elapsedSec: rideState.elapsedSec,
+          distanceKm: rideState.distanceKm,
+          elevGain: rideState.elevGain,
+          maxSpeed: rideState.maxSpeed,
+          points: rideState.points,
+          photos: rideState.photos
+        });
+      }
       updateWorkoutTimerTick();
       updateLiveTelemetryUI();
     }
@@ -1156,7 +1270,7 @@ function startRide() {
     startSimulatorLoop();
   } else if ('geolocation' in navigator) {
     watchId = navigator.geolocation.watchPosition(onGpsPosition, () => {
-      document.getElementById('gps-status-text').textContent = 'Sin señal GPS (usa Simulador)';
+      document.getElementById('gps-status-text').textContent = 'Buscando GPS (Autoguardado ON)';
     }, { enableHighAccuracy: true, maximumAge: 2000 });
   }
 }
@@ -1167,7 +1281,7 @@ function togglePauseRide() {
   btn.innerHTML = rideState.paused
     ? '<i class="ph-fill ph-play text-lg"></i> Reanudar'
     : '<i class="ph-fill ph-pause text-lg"></i> Pausar';
-  document.getElementById('gps-status-text').textContent = rideState.paused ? 'En Pausa' : 'Grabando en vivo';
+  document.getElementById('gps-status-text').textContent = rideState.paused ? 'En Pausa' : 'Grabando • Autoguardado ON';
 }
 
 function onGpsPosition(pos) {
@@ -1211,7 +1325,6 @@ function updateLiveTelemetryUI() {
   const weight = userSettings.weight || 80;
 
   if (isRun) {
-    // Running metrics: Pace (min/km), Cadence (ppm), Running Calories (~1.036 * kg * km)
     const curPace = speedToPaceStr(rideState.currentSpeed);
     const avgPace = speedToPaceStr(avgSpd);
     const bestPace = speedToPaceStr(rideState.maxSpeed);
@@ -1224,7 +1337,6 @@ function updateLiveTelemetryUI() {
     document.getElementById('third-box-val').innerHTML = `<span>${estCadence}</span>ppm • <span>${calories}</span>k`;
     document.getElementById('live-pace-alt').textContent = `${rideState.currentSpeed.toFixed(1)} km/h`;
   } else {
-    // Cycling metrics: Speed (km/h), Watts, Cycling Calories
     const totalMass = weight + (userSettings.bikeWeight || 13.5);
     const spdMs = rideState.currentSpeed / 3.6;
     const gradeRad = Math.atan((rideState.currentGrade || 0) / 100);
@@ -1245,14 +1357,25 @@ function updateLiveTelemetryUI() {
   document.getElementById('live-grade').textContent = (rideState.currentGrade >= 0 ? '+' : '') + rideState.currentGrade.toFixed(1) + '%';
 }
 
-function finishRide() {
+async function finishRide() {
   clearInterval(rideTimer);
   clearInterval(simTimer);
-  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
 
   const isRun = currentSport === 'running';
   const avgSpd = rideState.elapsedSec > 0 ? +(rideState.distanceKm / (rideState.elapsedSec / 3600)).toFixed(1) : 0;
   const dateStr = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+
+  // Downsample points if huge (> 2500 pts) to keep mobile GPU & memory ultra-light
+  let ptsToSave = rideState.points.length ? rideState.points : [{ lat: 9.4685, lon: -71.0382, alt: 120, speed: 0, time: 0 }];
+  if (ptsToSave.length > 2500) {
+    const step = Math.ceil(ptsToSave.length / 2500);
+    ptsToSave = ptsToSave.filter((_, idx) => idx % step === 0 || idx === ptsToSave.length - 1);
+  }
+
   const newAct = {
     id: 'act_' + Date.now(),
     sport: currentSport,
@@ -1265,22 +1388,24 @@ function finishRide() {
     maxSpeed: +rideState.maxSpeed.toFixed(1),
     elevGain: Math.round(rideState.elevGain),
     calories: isRun ? Math.round((userSettings.weight || 80) * rideState.distanceKm * 1.036) : Math.round(rideState.distanceKm * 28),
-    points: rideState.points.length ? rideState.points : [{ lat: 9.4685, lon: -71.0382, alt: 120, speed: 0, time: 0 }],
-    photos: rideState.photos
+    points: ptsToSave,
+    photos: rideState.photos || []
   };
 
   activities.unshift(newAct);
-  saveActivities();
+  await saveActivities();
+  await dbDel(KEYS.AUTOSAVE);
 
   rideState.active = false;
   document.getElementById('btn-start-ride').classList.remove('hidden');
   document.getElementById('btn-pause-ride').classList.add('hidden');
   document.getElementById('btn-finish-ride').classList.add('hidden');
   document.getElementById('gps-dot').className = 'relative w-2.5 h-2.5 rounded-full bg-amber-400 inline-block';
-  document.getElementById('gps-status-text').textContent = 'Actividad guardada';
+  document.getElementById('gps-status-text').textContent = 'Guardado en IndexedDB';
 
-  showToast('¡Sesión guardada en el historial!');
-  openActivityDetail(newAct.id);
+  renderActivitiesList();
+  switchTab('history');
+  showToast('¡Sesión guardada de forma segura!');
 }
 
 // ==================== SIMULATOR ====================
@@ -1333,12 +1458,12 @@ function handleRoutePhoto(event) {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement('canvas');
-      const maxW = 640;
+      const maxW = 540;
       const scale = Math.min(1, maxW / img.width);
       canvas.width = img.width * scale;
       canvas.height = img.height * scale;
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      const compressed = canvas.toDataURL('image/jpeg', 0.68);
+      const compressed = canvas.toDataURL('image/jpeg', 0.62);
       const lastPt = rideState.points[rideState.points.length - 1] || { lat: 9.4685, lon: -71.0382, alt: rideState.currentAlt };
       rideState.photos.push({
         dataUrl: compressed,
@@ -1367,14 +1492,14 @@ function handleFileImport(event) {
     reader.readAsArrayBuffer(file);
   } else {
     const reader = new FileReader();
-    reader.onload = e => {
+    reader.onload = async e => {
       const text = e.target.result;
       if (ext === 'json') {
         try {
           const parsed = JSON.parse(text);
           if (Array.isArray(parsed)) {
             activities = [...parsed, ...activities];
-            saveActivities();
+            await saveActivities();
             renderActivitiesList();
             switchTab('history');
             showToast('Respaldo JSON importado al historial');
@@ -1389,7 +1514,7 @@ function handleFileImport(event) {
   event.target.value = '';
 }
 
-function parseXmlTrack(xmlText, fileName) {
+async function parseXmlTrack(xmlText, fileName) {
   const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
   const trkpts = Array.from(doc.querySelectorAll('trkpt, Trackpoint'));
   const pts = [];
@@ -1428,13 +1553,13 @@ function parseXmlTrack(xmlText, fileName) {
     points: pts,
     photos: []
   });
-  saveActivities();
+  await saveActivities();
   renderActivitiesList();
   switchTab('history');
   showToast('Actividad importada: ' + dist.toFixed(1) + ' km');
 }
 
-function parseFitBinary(buffer, fileName) {
+async function parseFitBinary(buffer, fileName) {
   const view = new DataView(buffer);
   const pts = [];
   for (let i = 14; i < view.byteLength - 12; i += 4) {
@@ -1470,7 +1595,7 @@ function parseFitBinary(buffer, fileName) {
     points: pts,
     photos: []
   });
-  saveActivities();
+  await saveActivities();
   renderActivitiesList();
   switchTab('history');
   showToast('Archivo .FIT agregado al historial (' + dist.toFixed(1) + ' km)');
@@ -1536,10 +1661,10 @@ function renderTrainingList() {
   }).join('');
 }
 
-function toggleWorkoutDone(id) {
+async function toggleWorkoutDone(id) {
   if (completedWorkouts[id]) delete completedWorkouts[id];
   else completedWorkouts[id] = true;
-  localStorage.setItem(STORAGE_KEYS.TRAINING, JSON.stringify(completedWorkouts));
+  await dbSet(KEYS.TRAINING, completedWorkouts);
   renderTrainingList();
 }
 
@@ -1785,10 +1910,10 @@ function openActivityDetail(id) {
   setTimeout(() => renderDetailMap(act), 150);
 }
 
-function deleteCurrentActivity() {
+async function deleteCurrentActivity() {
   if (!currentDetailActivity) return;
   activities = activities.filter(x => x.id !== currentDetailActivity.id);
-  saveActivities();
+  await saveActivities();
   closeDetailModal();
   renderActivitiesList();
   showToast('Actividad eliminada del historial');
@@ -1796,6 +1921,7 @@ function deleteCurrentActivity() {
 
 function closeDetailModal() {
   stopReliveFlyover();
+  if (detailMap) { detailMap.remove(); detailMap = null; }
   document.getElementById('detail-modal').classList.add('hidden');
 }
 
@@ -2001,7 +2127,7 @@ function copyInviteLink() {
   showToast('Enlace de invitación copiado');
 }
 
-function addFriendManual() {
+async function addFriendManual() {
   const inp = document.getElementById('add-friend-input');
   const val = inp.value.trim();
   if (!val) return;
@@ -2016,21 +2142,17 @@ function addFriendManual() {
     liked: false
   });
   inp.value = '';
-  saveFriends();
+  await dbSet(KEYS.FRIENDS, friendsList);
   renderFriendsView();
   showToast('Amigo agregado al grupo');
 }
 
-function saveFriends() {
-  localStorage.setItem(STORAGE_KEYS.FRIENDS, JSON.stringify(friendsList));
-}
-
-function toggleFriendKudos(id) {
+async function toggleFriendKudos(id) {
   const f = friendsList.find(x => x.id === id);
   if (!f) return;
   f.liked = !f.liked;
   f.kudos += f.liked ? 1 : -1;
-  saveFriends();
+  await dbSet(KEYS.FRIENDS, friendsList);
   renderFriendsView();
 }
 
